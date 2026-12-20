@@ -109,6 +109,8 @@ button:disabled{opacity:.35;cursor:default}
 
 /* ---------- マップ(SVG) ---------- */
 #map text{font-family:inherit}
+.stepnum{animation:stepfade 1.5s ease-out forwards}
+@keyframes stepfade{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
 .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}
 @keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
 
@@ -303,37 +305,37 @@ button:disabled{opacity:.35;cursor:default}
 
 /* ======================= マップ（no の順に進む） ======================= */
 const MAP = [
-{"no":1,"id":"jp_start","name":"司令室（START）","type":"start","region":"日本","x":1376,"y":233},
-{"no":2,"id":"jp_s1","name":"サポート","type":"support","region":"日本","x":1368,"y":190},
-{"no":3,"id":"jp_marubishi","name":"丸菱商事","type":"plain","region":"日本","x":1304,"y":195},
-{"no":4,"id":"jp_koan","name":"公安","type":"plain","region":"日本","x":1311,"y":236},
-{"no":5,"id":"jp_e1","name":"イベント","type":"event","region":"日本","x":1240,"y":236},
-{"no":6,"id":"jp_blank1","name":"","type":"blank","region":"日本","x":1236,"y":198},
-{"no":7,"id":"jp_s2","name":"サポート","type":"support","region":"日本","x":1167,"y":200},
-{"no":8,"id":"jp_air_out","name":"空港","type":"airport","region":"日本","x":1089,"y":202},
-{"no":9,"id":"th_air_in","name":"空港","type":"airport","region":"タイ","x":890,"y":334},
-{"no":10,"id":"th_blank1","name":"","type":"blank","region":"タイ","x":891,"y":384},
-{"no":11,"id":"th_e1","name":"イベント","type":"event","region":"タイ","x":895,"y":432},
-{"no":12,"id":"th_a1","name":"エージェント","type":"agent","region":"タイ","x":788,"y":415},
-{"no":13,"id":"th_choki","name":"チョッキーの別荘","type":"choki","region":"タイ","x":708,"y":367},
-{"no":14,"id":"th_s1","name":"サポート","type":"support","region":"タイ","x":725,"y":425},
-{"no":15,"id":"th_a2","name":"エージェント","type":"agent","region":"タイ","x":709,"y":552},
-{"no":16,"id":"th_blank2","name":"","type":"blank","region":"タイ","x":613,"y":556},
-{"no":17,"id":"th_s2","name":"サポート","type":"support","region":"タイ","x":608,"y":489},
-{"no":18,"id":"th_e2","name":"イベント","type":"event","region":"タイ","x":608,"y":427},
-{"no":19,"id":"th_air_out","name":"空港","type":"airport","region":"タイ","x":608,"y":367},
-{"no":20,"id":"az_air_in","name":"空港","type":"airport","region":"アゼルバイジャン","x":430,"y":80},
-{"no":21,"id":"az_s1","name":"サポート","type":"support","region":"アゼルバイジャン","x":372,"y":32},
-{"no":22,"id":"az_e1","name":"イベント","type":"event","region":"アゼルバイジャン","x":335,"y":69},
-{"no":23,"id":"az_a1","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":270,"y":80},
-{"no":24,"id":"az_s2","name":"サポート","type":"support","region":"アゼルバイジャン","x":226,"y":42},
-{"no":25,"id":"az_e2","name":"イベント","type":"event","region":"アゼルバイジャン","x":164,"y":77},
-{"no":26,"id":"az_s3","name":"サポート","type":"support","region":"アゼルバイジャン","x":186,"y":121},
-{"no":27,"id":"az_s4","name":"サポート","type":"support","region":"アゼルバイジャン","x":262,"y":121},
-{"no":28,"id":"az_a2","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":319,"y":121},
-{"no":29,"id":"az_tairan","name":"タイランの屋敷","type":"tairan","region":"アゼルバイジャン","x":381,"y":124},
-{"no":30,"id":"az_e3","name":"イベント","type":"event","region":"アゼルバイジャン","x":357,"y":164},
-{"no":31,"id":"az_kenmon","name":"検問（1回休み）","type":"rest","region":"アゼルバイジャン","x":343,"y":219},
+{"no":1,"id":"jp_start","name":"司令室（START）","type":"start","region":"日本","x":1308.1,"y":221.9},
+{"no":2,"id":"jp_s1","name":"サポート","type":"support","region":"日本","x":1308.1,"y":184.8},
+{"no":3,"id":"jp_marubishi","name":"丸菱商事","type":"plain","region":"日本","x":1257.7,"y":198.8},
+{"no":4,"id":"jp_koan","name":"公安","type":"plain","region":"日本","x":1257.7,"y":238},
+{"no":5,"id":"jp_e1","name":"イベント","type":"event","region":"日本","x":1207.3,"y":244.9},
+{"no":6,"id":"jp_blank1","name":"","type":"blank","region":"日本","x":1207.3,"y":208},
+{"no":7,"id":"jp_s2","name":"サポート","type":"support","region":"日本","x":1156.9,"y":258.6},
+{"no":8,"id":"jp_air_out","name":"空港","type":"airport","region":"日本","x":1106.5,"y":261.8},
+{"no":9,"id":"th_air_in","name":"空港","type":"airport","region":"タイ","x":831.5,"y":377.2},
+{"no":10,"id":"th_blank1","name":"","type":"blank","region":"タイ","x":831.5,"y":414.8},
+{"no":11,"id":"th_e1","name":"イベント","type":"event","region":"タイ","x":831.5,"y":452.3},
+{"no":12,"id":"th_a1","name":"エージェント","type":"agent","region":"タイ","x":779.5,"y":462.6},
+{"no":13,"id":"th_choki","name":"チョッキーの別荘","type":"choki","region":"タイ","x":727.5,"y":431.5},
+{"no":14,"id":"th_s1","name":"サポート","type":"support","region":"タイ","x":727.5,"y":473},
+{"no":15,"id":"th_a2","name":"エージェント","type":"agent","region":"タイ","x":727.5,"y":512.3},
+{"no":16,"id":"th_blank2","name":"","type":"blank","region":"タイ","x":675.5,"y":512.3},
+{"no":17,"id":"th_s2","name":"サポート","type":"support","region":"タイ","x":671.5,"y":475.1},
+{"no":18,"id":"th_e2","name":"イベント","type":"event","region":"タイ","x":671.5,"y":437.7},
+{"no":19,"id":"th_air_out","name":"空港","type":"airport","region":"タイ","x":671.5,"y":400.2},
+{"no":20,"id":"az_air_in","name":"空港","type":"airport","region":"アゼルバイジャン","x":250.5,"y":47.2},
+{"no":21,"id":"az_s1","name":"サポート","type":"support","region":"アゼルバイジャン","x":299.3,"y":53.5},
+{"no":22,"id":"az_e1","name":"イベント","type":"event","region":"アゼルバイジャン","x":347.8,"y":33.9},
+{"no":23,"id":"az_a1","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":363.5,"y":75.9},
+{"no":24,"id":"az_s2","name":"サポート","type":"support","region":"アゼルバイジャン","x":313.8,"y":89.2},
+{"no":25,"id":"az_e2","name":"イベント","type":"event","region":"アゼルバイジャン","x":265.1,"y":88.9},
+{"no":26,"id":"az_s3","name":"サポート","type":"support","region":"アゼルバイジャン","x":213.9,"y":82.1},
+{"no":27,"id":"az_s4","name":"サポート","type":"support","region":"アゼルバイジャン","x":226.6,"y":123.7},
+{"no":28,"id":"az_a2","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":275.3,"y":124.2},
+{"no":29,"id":"az_tairan","name":"タイランの屋敷","type":"tairan","region":"アゼルバイジャン","x":326,"y":124.2},
+{"no":30,"id":"az_e3","name":"イベント","type":"event","region":"アゼルバイジャン","x":376.2,"y":117.5},
+{"no":31,"id":"az_kenmon","name":"検問（1回休み）","type":"rest","region":"アゼルバイジャン","x":375.7,"y":169.4},
 {"no":32,"id":"gb_s1","name":"サポート","type":"support","region":"ゴルバド共和国","x":394,"y":237},
 {"no":33,"id":"gb_a1","name":"エージェント","type":"agent","region":"ゴルバド共和国","x":399,"y":344},
 {"no":34,"id":"gb_e1","name":"イベント","type":"event","region":"ゴルバド共和国","x":323,"y":346},
@@ -361,11 +363,11 @@ const MAP = [
 {"no":56,"id":"bk_father","name":"父との再会","type":"father","region":"バルカ共和国","x":730,"y":187},
 {"no":57,"id":"bk_e1","name":"イベント","type":"event","region":"バルカ共和国","x":801,"y":183},
 {"no":58,"id":"bk_air_out","name":"空港","type":"airport_balka_out","region":"バルカ共和国","x":840,"y":141},
-{"no":59,"id":"jp_air_in","name":"空港","type":"airport","region":"日本","x":1142,"y":61},
-{"no":60,"id":"jp_jikka","name":"乃木家（実家）","type":"plain","region":"日本","x":1151,"y":106},
-{"no":61,"id":"jp_e2","name":"イベント","type":"event","region":"日本","x":1195,"y":28},
-{"no":62,"id":"jp_back_air","name":"空港に戻る","type":"back_airport","region":"日本","x":1200,"y":64},
-{"no":63,"id":"jp_goal","name":"乃木家（GOAL）","type":"goal","region":"日本","x":1230,"y":116}
+{"no":59,"id":"jp_air_in","name":"空港","type":"airport","region":"日本","x":1347.1,"y":5},
+{"no":60,"id":"jp_jikka","name":"乃木家（実家）","type":"plain","region":"日本","x":1351.6,"y":40},
+{"no":61,"id":"jp_e2","name":"イベント","type":"event","region":"日本","x":1342.3,"y":75},
+{"no":62,"id":"jp_back_air","name":"空港に戻る","type":"back_airport","region":"日本","x":1323.5,"y":110},
+{"no":63,"id":"jp_goal","name":"乃木家（GOAL）","type":"goal","region":"日本","x":1326.8,"y":145.3}
 ];
 
 /* ======================= カード ======================= */
@@ -444,11 +446,11 @@ const RANK_PT = [50,40,30,20,10];
 const HAND_LIMIT = 8;
 const CONTACT_CODE = {C20:'32118', C21:'32447'};
 const REGIONS = [
-  {name:'日本',color:'#4a5fd0',label:[1322,112],flag:'jp'},
-  {name:'タイ',color:'#ef8f00',label:[818,506],flag:'img/chip_thai.jpg'},
-  {name:'アゼルバイジャン',color:'#00a7a7',label:[236,176],flag:'img/chip_azerbaijan.jpg'},
-  {name:'ゴルバド共和国',color:'#43a047',label:[240,452],flag:'img/chip_golbad.jpg'},
-  {name:'バルカ共和国',color:'#e04848',label:[700,40],flag:'img/chip_balka.jpg'}
+  {name:'日本',color:'#4a5fd0',flag:'jp'},
+  {name:'タイ',color:'#ef8f00',flag:'img/chip_thai.jpg'},
+  {name:'アゼルバイジャン',color:'#00a7a7',flag:'img/chip_azerbaijan.jpg'},
+  {name:'ゴルバド共和国',color:'#43a047',flag:'img/chip_golbad.jpg'},
+  {name:'バルカ共和国',color:'#e04848',flag:'img/chip_balka.jpg'}
 ];
 const TILE_STYLE = {
   start:{fill:'#c9a227',ink:'#1a1200',stroke:'#fff3b0'}, goal:{fill:'#e3b54a',ink:'#1a1200',stroke:'#fff3b0'},
@@ -456,7 +458,7 @@ const TILE_STYLE = {
   airport:{fill:'#5ec8f2',ink:'#04263a'}, airport_balka_out:{fill:'#5ec8f2',ink:'#04263a',stroke:'#ffb300'},
   rest:{fill:'#767b85'}, back2:{fill:'#767b85'}, back_airport:{fill:'#767b85'}, fwd4:{fill:'#2e9d4f'},
   choki:{fill:'#7b4fc0'}, tairan:{fill:'#7b4fc0'}, orko:{fill:'#7b4fc0'}, police:{fill:'#7b4fc0'}, father:{fill:'#7b4fc0'},
-  shaki:{fill:'#4e0a10',stroke:'#ff4d4d'}, plain:{fill:'#2c3a58'}, blank:{fill:'#182037'}
+  shaki:{fill:'#4e0a10',stroke:'#ff4d4d'}, plain:{fill:'#2c3a58'}, blank:{fill:'#2a3552',stroke:'#9fb2da'}
 };
 const LABEL_LINES = {'司令室（START）':['司令室','START'],'乃木家（GOAL）':['乃木家','GOAL'],'乃木家（実家）':['乃木家','（実家）'],
   'チョッキーの別荘':['チョッキー','の別荘'],'タイランの屋敷':['タイランの','屋敷'],'検問（1回休み）':['検問','1回休み'],
@@ -532,7 +534,8 @@ const Snd = {
 
 /* ======================= 画像の先読み ======================= */
 const IMG_LIST = [...CARDS.map(c=>`img/${c.id}.jpg`),'img/back_support.jpg','img/back_event.jpg',
-  'img/chip_thai.jpg','img/chip_azerbaijan.jpg','img/chip_golbad.jpg','img/chip_balka.jpg'];
+  'img/chip_thai.jpg','img/chip_azerbaijan.jpg','img/chip_golbad.jpg','img/chip_balka.jpg',
+  'img/map_overview.jpg','img/map_jp.jpg','img/map_th.jpg','img/map_az.jpg','img/map_gb.jpg','img/map_bk.jpg'];
 const IMG_OK = new Set();
 const IMG_KEEP = [];
 function preload(onProg){
@@ -642,6 +645,18 @@ const WY = m => Math.round(m.y*1.5 - 42 + 120);
 const WORLD_W = 2220, WORLD_H = 1040;
 const tileXY = pos => [WX(tileOf(pos)), WY(tileOf(pos))];
 const isFlight = no => no===8 || no===19 || no===46 || no===58;
+// 背景の地図：全体の地図（OVERVIEW）の上に、国ごとの拡大図（PANELS）を重ねる。
+// 拡大図は国ごとに縮尺が違い、マスがその国の陸地の上に乗るように作ってある（架空の国はドラマの設定の位置）。
+const OVERVIEW = {src:'img/map_overview.jpg', x:-200, y:-200, w:2620, h:1440};
+const PANELS = [
+  {key:'JP',region:'日本',img:'img/map_jp.jpg',x:1591,y:-12,w:550,h:555},
+  {key:'TH',region:'タイ',img:'img/map_th.jpg',x:898,y:457,w:502,h:533},
+  {key:'AZ',region:'アゼルバイジャン',img:'img/map_az.jpg',x:202,y:2,w:506,h:362},
+  {key:'GB',region:'ゴルバド共和国',img:'img/map_gb.jpg',x:-21,y:387,w:846,h:665},
+  {key:'BK',region:'バルカ共和国',img:'img/map_bk.jpg',x:716,y:31,w:697,h:348}
+];
+const PB = {x0:Math.min(...PANELS.map(p=>p.x)), y0:Math.min(...PANELS.map(p=>p.y)), x1:Math.max(...PANELS.map(p=>p.x+p.w)), y1:Math.max(...PANELS.map(p=>p.y+p.h))};
+const panelOf = pos => PANELS.find(p=>p.region===tileOf(pos).region);
 const cam = {cx:WORLD_W/2, cy:WORLD_H/2, s:0.6, follow:true, gesture:false, tok:0};
 const SMIN=0.15, SMAX=2.4;
 
@@ -656,21 +671,21 @@ function buildMap(){
     <radialGradient id="vg" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="#0d1838"/><stop offset="1" stop-color="#050913"/></radialGradient></defs>`;
   s+=`<rect x="-3000" y="-3000" width="${WORLD_W+6000}" height="${WORLD_H+6000}" fill="#050913"/>`;
   s+=`<rect x="0" y="0" width="${WORLD_W}" height="${WORLD_H}" fill="url(#vg)"/><rect x="-3000" y="-3000" width="${WORLD_W+6000}" height="${WORLD_H+6000}" fill="url(#grid)"/>`;
-  // 国の背景（同じ国のマスをつないだ帯）
-  for(const r of REGIONS){
-    const ts=MAP.filter(m=>m.region===r.name);
-    let g=`<g opacity="0.2" fill="${r.color}" stroke="${r.color}">`;
-    for(const m of ts) g+=`<rect x="${WX(m)-TW/2-18}" y="${WY(m)-TH/2-18}" width="${TW+36}" height="${TH+36}" rx="24"/>`;
-    for(const m of ts){ const n=MAP[m.no]; if(n && n.region===r.name && !isFlight(m.no)) g+=`<line x1="${WX(m)}" y1="${WY(m)}" x2="${WX(n)}" y2="${WY(n)}" stroke-width="${TH+36}" stroke-linecap="round"/>`; }
-    s+=g+'</g>';
-  }
-  for(const r of REGIONS){
-    const x=Math.round(r.label[0]*1.5-108+130), y=Math.round(r.label[1]*1.5-42+120);
-    const w=r.name.length*24;
-    let flag='';
-    if(r.flag==='jp') flag=`<rect x="${x-w/2-46}" y="${y-22}" width="36" height="24" fill="#fff" rx="2"/><circle cx="${x-w/2-28}" cy="${y-10}" r="7" fill="#d32f2f"/>`;
-    else if(IMG_OK.has(r.flag)) flag=`<image href="${r.flag}" x="${x-w/2-46}" y="${y-22}" width="36" height="24" preserveAspectRatio="none"/>`;
-    s+=`${flag}<text x="${x}" y="${y}" text-anchor="middle" font-size="24" font-weight="900" fill="${r.color}" stroke="#050913" stroke-width="5" paint-order="stroke" letter-spacing="2">${r.name}</text>`;
+  // 全体の地図
+  if(IMG_OK.has(OVERVIEW.src)) s+=`<image href="${OVERVIEW.src}" x="${OVERVIEW.x}" y="${OVERVIEW.y}" width="${OVERVIEW.w}" height="${OVERVIEW.h}" preserveAspectRatio="none"/>`;
+  // 国ごとの拡大図（枠・国旗・国名つき）
+  for(const p of PANELS){
+    const r=REGIONS.find(q=>q.name===p.region);
+    s+=`<clipPath id="cp${p.key}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="16"/></clipPath>`;
+    s+=`<rect x="${p.x+4}" y="${p.y+6}" width="${p.w}" height="${p.h}" rx="16" fill="#000" opacity=".45"/>`;
+    s+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="16" fill="#0a1530"/>`;
+    if(IMG_OK.has(p.img)) s+=`<image href="${p.img}" x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" preserveAspectRatio="none" clip-path="url(#cp${p.key})"/>`;
+    s+=`<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="16" fill="none" stroke="${r.color}" stroke-width="3"/>`;
+    const tw=p.region.length*23+62, hx=p.x+12, hy=p.y+12;
+    s+=`<rect x="${hx}" y="${hy}" width="${tw}" height="36" rx="8" fill="#050913" fill-opacity=".82" stroke="${r.color}" stroke-width="1.5"/>`;
+    if(r.flag==='jp') s+=`<rect x="${hx+9}" y="${hy+8}" width="30" height="20" fill="#fff" rx="2"/><circle cx="${hx+24}" cy="${hy+18}" r="6" fill="#d32f2f"/>`;
+    else if(IMG_OK.has(r.flag)) s+=`<image href="${r.flag}" x="${hx+9}" y="${hy+8}" width="30" height="20" preserveAspectRatio="none"/>`;
+    s+=`<text x="${hx+48}" y="${hy+26}" font-size="21" font-weight="900" fill="#fff" letter-spacing="1">${p.region}</text>`;
   }
   // ゾロ目で飛ばされる線（58→8）
   { const a=tileXY(58), b=tileXY(8), mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2+150;
@@ -698,7 +713,7 @@ function buildMap(){
     lines.forEach((l,k)=>{ s+=`<text x="0" y="${y0+k*14}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${ink}">${esc(l)}</text>`; });
     s+='</g>';
   }
-  s+='<g id="pieces"></g>';
+  s+='<g id="fxlayer"></g><g id="pieces"></g>';
   svg.innerHTML=s;
 }
 function buildPieces(){
@@ -735,7 +750,7 @@ function applyCam(){
   const [w,h]=viewSize();
   $('#map').setAttribute('viewBox', `${(cam.cx-w/2/cam.s).toFixed(1)} ${(cam.cy-h/2/cam.s).toFixed(1)} ${(w/cam.s).toFixed(1)} ${(h/cam.s).toFixed(1)}`);
 }
-function clampCam(){ cam.cx=clamp(cam.cx,-150,WORLD_W+150); cam.cy=clamp(cam.cy,-150,WORLD_H+150); }
+function clampCam(){ cam.cx=clamp(cam.cx,PB.x0-150,PB.x1+150); cam.cy=clamp(cam.cy,PB.y0-150,PB.y1+150); }
 function tween(ms,fn){
   return new Promise(res=>{
     const d=ms*SPD; if(d<20){ fn(1); res(); return; }
@@ -749,8 +764,16 @@ function camTo(x,y,s=cam.s,ms=450){
   return tween(ms, t=>{ if(tok!==cam.tok) return; const e=1-Math.pow(1-t,3); cam.cx=x0+(x-x0)*e; cam.cy=y0+(y-y0)*e; cam.s=s0+(s-s0)*e; applyCam(); });
 }
 function camTrack(x,y,k=0.2){ if(!cam.follow||cam.gesture) return; cam.tok++; cam.cx+=(x-cam.cx)*k; cam.cy+=(y-cam.cy)*k; applyCam(); }
-function camFollow(i){ if(!cam.follow) return; const [x,y]=tileXY(P(i).pos); camTo(x,y, Math.max(cam.s,0.7)); }
-function camFit(){ const [w,h]=viewSize(); camTo(WORLD_W/2, WORLD_H/2, Math.min(w/WORLD_W,h/WORLD_H)*0.98); }
+function camFollow(i){
+  if(!cam.follow) return;
+  const [x,y]=tileXY(P(i).pos), p=panelOf(P(i).pos), [w,h]=viewSize();
+  if(!p){ camTo(x,y,Math.max(cam.s,0.8)); return; }
+  // その国の拡大図がなるべく画面に入る大きさ（小さくなりすぎないよう下限あり）
+  const s=clamp(Math.min(w/(p.w+16), h/(p.h+16)), 0.8, 1.1), hw=w/2/s-40, hh=h/2/s-40;
+  const cx=clamp(p.x+p.w/2, x-hw, x+hw), cy=clamp(p.y+p.h/2, y-hh, y+hh);
+  camTo(cx,cy,s);
+}
+function camFit(){ const [w,h]=viewSize(), bw=PB.x1-PB.x0+40, bh=PB.y1-PB.y0+40; camTo((PB.x0+PB.x1)/2,(PB.y0+PB.y1)/2, Math.min(w/bw,h/bh)); }
 function setupMapGestures(){
   const wrap=$('#map-wrap'), ptrs=new Map(); let g=null;
   const begin=()=>{
@@ -781,10 +804,22 @@ function setupMapGestures(){
 }
 
 /* ======================= コマの動き ======================= */
+function getPieceXY(i,pos){
+  const g=document.getElementById('pc'+i), m=g && /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(g.getAttribute('transform')||'');
+  return m ? [+m[1],+m[2]] : tileXY(pos);
+}
+// 進んだマスの上に「1」「2」「3」…と数字を出す
+function stepBadge(pos,n,back){
+  const [x,y]=tileXY(pos), fx=document.getElementById('fxlayer'); if(!fx) return;
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('class','stepnum'); g.setAttribute('transform',`translate(${x} ${y-36})`);
+  g.innerHTML=`<circle r="13" fill="${back?'#6d6f75':'#ffd54a'}" stroke="#05080f" stroke-width="2.5"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="900" fill="${back?'#fff':'#1a1200'}">${n}</text>`;
+  fx.appendChild(g); setTimeout(()=>g.remove(), FAST?60:1500);
+}
 async function hopAnim(i,from,to){
   animating.add(i);
-  const a=tileXY(from), b=tileXY(to), far=Math.hypot(b[0]-a[0],b[1]-a[1])>160;
-  await tween(far?520:240, t=>{ const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*(far?70:22); setPieceXY(i,x,y); camTrack(x,y,far?0.25:0.2); });
+  const a=getPieceXY(i,from), b=tileXY(to), far=Math.hypot(b[0]-a[0],b[1]-a[1])>160;
+  await tween(far?560:290, t=>{ const x=a[0]+(b[0]-a[0])*t, y=a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*(far?70:22); setPieceXY(i,x,y); camTrack(x,y,far?0.25:0.2); });
   Snd.play('step');
   animating.delete(i);
 }
@@ -806,7 +841,7 @@ async function reachGoal(i){
 // 1マスずつ進む／戻る（steps がマイナスなら戻る）
 async function moveSteps(i,steps){
   const p=P(i); if(p.rank || !steps) return;
-  const dir=Math.sign(steps); let n=Math.abs(steps);
+  const dir=Math.sign(steps); let n=Math.abs(steps), k=0;
   if(dir<0 && n>4){ await warpTo(i, Math.max(1,p.pos-n)); return; }   // 長い「戻る」は途中に効果がないのでまとめて動かす
   while(n>0){
     if(dir>0){
@@ -815,13 +850,13 @@ async function moveSteps(i,steps){
         renderPieces();
         if(await zoromeChallenge(i)){ await warpTo(i,8); return; }
       }
-      const from=p.pos; p.pos++; n--;
-      await hopAnim(i,from,p.pos);
+      const from=p.pos; p.pos++; n--; k++;
+      await hopAnim(i,from,p.pos); stepBadge(p.pos,k,false);
       if(p.pos===63){ await reachGoal(i); break; }
     } else {
       if(p.pos<=1) break;
-      const from=p.pos; p.pos--; n--;
-      await hopAnim(i,from,p.pos);
+      const from=p.pos; p.pos--; n--; k++;
+      await hopAnim(i,from,p.pos); stepBadge(p.pos,k,true);
     }
   }
   if(p.pos!==39) p.captured=false;
@@ -1020,7 +1055,7 @@ const ui = {
         box.querySelector('.db-result').textContent = vals.length>1 ? `${vals.join(' ＋ ')} ＝ ${sum}` : String(sum);
         if(after) box.querySelector('.db-cap').innerHTML=after(vals);
         Snd.play('ok');
-        await wait(hold); closeOv(o); res();
+        await wait(hold); closeOv(o); await wait(260); res();
       };
       if(button){ const b=document.createElement('button'); b.className='btn red big'; b.textContent=button; b.onclick=()=>{ Snd.init(); b.remove(); go(); }; box.querySelector('.db-btn').appendChild(b); }
       else go();
@@ -1758,7 +1793,7 @@ function forceEnd(){
 }
 async function gameLoop(){
   showScreen('game'); buildPieces(); render();
-  const [x,y]=tileXY(P(S.turn).pos); cam.cx=x; cam.cy=y; cam.s=0.95; applyCam();
+  const [x,y]=tileXY(P(S.turn).pos); cam.cx=x; cam.cy=y; cam.s=0.85; applyCam();
   while(!S.finished){
     const pi=S.turn;
     if(P(pi).rank){ nextTurn(); continue; }
