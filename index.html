@@ -117,6 +117,10 @@ button:disabled{opacity:.35;cursor:default}
 
 /* ---------- オーバーレイ ---------- */
 #overlays{position:absolute;inset:0;pointer-events:none;z-index:50}
+.ov.top{z-index:5}   /* メニューから開く画面は、ゲームの画面より手前に出す */
+/* サイコロやカードの画面が出ていても、メニューとミュートを押せるようにする（本物のボタンと同じ位置に重ねる） */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:60}
+#hud .ibtn{position:absolute;pointer-events:auto;background:rgba(10,17,38,.92);border:1px solid #2b3d70}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,4,10,.72);pointer-events:auto;opacity:0;transition:opacity .18s;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .ov.show{opacity:1}
 .modal{width:100%;max-height:100%;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:linear-gradient(#111d3d,#0a1228);border:1px solid #2c3e74;border-radius:14px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
@@ -343,6 +347,7 @@ button:disabled{opacity:.35;cursor:default}
   </section>
 
   <div id="overlays"></div>
+  <div id="hud" class="hidden"><button class="ibtn" id="hud-mute" aria-label="ミュート">🔊</button><button class="ibtn" id="hud-menu" aria-label="メニュー">☰</button></div>
 </div>
 
 <script>
@@ -355,69 +360,69 @@ button:disabled{opacity:.35;cursor:default}
 
 /* ======================= マップ（no の順に進む） ======================= */
 const MAP = [
-{"no":1,"id":"jp_start","name":"司令室（START）","type":"start","region":"日本","x":1308.1,"y":221.9},
-{"no":2,"id":"jp_s1","name":"サポート","type":"support","region":"日本","x":1308.1,"y":184.8},
-{"no":3,"id":"jp_marubishi","name":"丸菱商事","type":"plain","region":"日本","x":1257.7,"y":198.8},
-{"no":4,"id":"jp_koan","name":"公安","type":"plain","region":"日本","x":1257.7,"y":238},
-{"no":5,"id":"jp_e1","name":"イベント","type":"event","region":"日本","x":1207.3,"y":244.9},
-{"no":6,"id":"jp_blank1","name":"","type":"blank","region":"日本","x":1207.3,"y":208},
-{"no":7,"id":"jp_s2","name":"サポート","type":"support","region":"日本","x":1156.9,"y":258.6},
-{"no":8,"id":"jp_air_out","name":"空港","type":"airport","region":"日本","x":1106.5,"y":261.8},
-{"no":9,"id":"th_air_in","name":"空港","type":"airport","region":"タイ","x":831.5,"y":377.2},
-{"no":10,"id":"th_blank1","name":"","type":"blank","region":"タイ","x":831.5,"y":414.8},
-{"no":11,"id":"th_e1","name":"イベント","type":"event","region":"タイ","x":831.5,"y":452.3},
-{"no":12,"id":"th_a1","name":"エージェント","type":"agent","region":"タイ","x":779.5,"y":462.6},
-{"no":13,"id":"th_choki","name":"チョッキーの別荘","type":"choki","region":"タイ","x":727.5,"y":431.5},
-{"no":14,"id":"th_s1","name":"サポート","type":"support","region":"タイ","x":727.5,"y":473},
-{"no":15,"id":"th_a2","name":"エージェント","type":"agent","region":"タイ","x":727.5,"y":512.3},
-{"no":16,"id":"th_blank2","name":"","type":"blank","region":"タイ","x":675.5,"y":512.3},
-{"no":17,"id":"th_s2","name":"サポート","type":"support","region":"タイ","x":671.5,"y":475.1},
-{"no":18,"id":"th_e2","name":"イベント","type":"event","region":"タイ","x":671.5,"y":437.7},
-{"no":19,"id":"th_air_out","name":"空港","type":"airport","region":"タイ","x":671.5,"y":400.2},
-{"no":20,"id":"az_air_in","name":"空港","type":"airport","region":"アゼルバイジャン","x":250.5,"y":47.2},
-{"no":21,"id":"az_s1","name":"サポート","type":"support","region":"アゼルバイジャン","x":299.3,"y":53.5},
-{"no":22,"id":"az_e1","name":"イベント","type":"event","region":"アゼルバイジャン","x":347.8,"y":33.9},
-{"no":23,"id":"az_a1","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":363.5,"y":75.9},
-{"no":24,"id":"az_s2","name":"サポート","type":"support","region":"アゼルバイジャン","x":313.8,"y":89.2},
-{"no":25,"id":"az_e2","name":"イベント","type":"event","region":"アゼルバイジャン","x":265.1,"y":88.9},
-{"no":26,"id":"az_s3","name":"サポート","type":"support","region":"アゼルバイジャン","x":213.9,"y":82.1},
-{"no":27,"id":"az_s4","name":"サポート","type":"support","region":"アゼルバイジャン","x":226.6,"y":123.7},
-{"no":28,"id":"az_a2","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":275.3,"y":124.2},
-{"no":29,"id":"az_tairan","name":"タイランの屋敷","type":"tairan","region":"アゼルバイジャン","x":326,"y":124.2},
-{"no":30,"id":"az_e3","name":"イベント","type":"event","region":"アゼルバイジャン","x":376.2,"y":117.5},
-{"no":31,"id":"az_kenmon","name":"検問（1回休み）","type":"rest","region":"アゼルバイジャン","x":375.7,"y":169.4},
-{"no":32,"id":"gb_s1","name":"サポート","type":"support","region":"ゴルバド共和国","x":394,"y":237},
-{"no":33,"id":"gb_a1","name":"エージェント","type":"agent","region":"ゴルバド共和国","x":399,"y":344},
-{"no":34,"id":"gb_e1","name":"イベント","type":"event","region":"ゴルバド共和国","x":323,"y":346},
-{"no":35,"id":"gb_s2","name":"サポート","type":"support","region":"ゴルバド共和国","x":247,"y":351},
-{"no":36,"id":"gb_s3","name":"サポート","type":"support","region":"ゴルバド共和国","x":171,"y":353},
-{"no":37,"id":"gb_e2","name":"イベント","type":"event","region":"ゴルバド共和国","x":88,"y":357},
-{"no":38,"id":"gb_orko","name":"オルコ村","type":"orko","region":"ゴルバド共和国","x":83,"y":425},
-{"no":39,"id":"gb_shaki","name":"シャキ城","type":"shaki","region":"ゴルバド共和国","x":76,"y":491},
-{"no":40,"id":"gb_s4","name":"サポート","type":"support","region":"ゴルバド共和国","x":72,"y":558},
-{"no":41,"id":"gb_back2","name":"2マス戻る","type":"back2","region":"ゴルバド共和国","x":162,"y":558},
-{"no":42,"id":"gb_fwd4","name":"4マス進む","type":"fwd4","region":"ゴルバド共和国","x":238,"y":560},
-{"no":43,"id":"gb_a2","name":"エージェント","type":"agent","region":"ゴルバド共和国","x":316,"y":554},
-{"no":44,"id":"gb_s5","name":"サポート","type":"support","region":"ゴルバド共和国","x":397,"y":551},
-{"no":45,"id":"gb_kenmon","name":"検問（1回休み）","type":"rest","region":"ゴルバド共和国","x":399,"y":482},
-{"no":46,"id":"gb_air_out","name":"ガラマン空港","type":"airport","region":"ゴルバド共和国","x":401,"y":411},
-{"no":47,"id":"bk_air_in","name":"空港","type":"airport","region":"バルカ共和国","x":544,"y":73},
-{"no":48,"id":"bk_police","name":"バルカ警察署","type":"police","region":"バルカ共和国","x":627,"y":101},
-{"no":49,"id":"bk_a1","name":"エージェント","type":"agent","region":"バルカ共和国","x":694,"y":97},
-{"no":50,"id":"bk_s1","name":"サポート","type":"support","region":"バルカ共和国","x":765,"y":101},
-{"no":51,"id":"bk_fluorite","name":"フローライト採掘場","type":"plain","region":"バルカ共和国","x":829,"y":105},
-{"no":52,"id":"bk_blank","name":"","type":"blank","region":"バルカ共和国","x":765,"y":147},
-{"no":53,"id":"bk_s2","name":"サポート","type":"support","region":"バルカ共和国","x":697,"y":144},
-{"no":54,"id":"bk_a2","name":"エージェント","type":"agent","region":"バルカ共和国","x":627,"y":144},
-{"no":55,"id":"bk_orphan","name":"孤児院","type":"plain","region":"バルカ共和国","x":657,"y":189},
-{"no":56,"id":"bk_father","name":"父との再会","type":"father","region":"バルカ共和国","x":730,"y":187},
-{"no":57,"id":"bk_e1","name":"イベント","type":"event","region":"バルカ共和国","x":801,"y":183},
-{"no":58,"id":"bk_air_out","name":"空港","type":"airport_balka_out","region":"バルカ共和国","x":840,"y":141},
-{"no":59,"id":"jp_air_in","name":"空港","type":"airport","region":"日本","x":1347.1,"y":5},
-{"no":60,"id":"jp_jikka","name":"乃木家（実家）","type":"plain","region":"日本","x":1351.6,"y":40},
-{"no":61,"id":"jp_e2","name":"イベント","type":"event","region":"日本","x":1342.3,"y":75},
-{"no":62,"id":"jp_back_air","name":"空港に戻る","type":"back_airport","region":"日本","x":1323.5,"y":110},
-{"no":63,"id":"jp_goal","name":"乃木家（GOAL）","type":"goal","region":"日本","x":1326.8,"y":145.3}
+{"no":1,"id":"jp_start","name":"司令室（START）","type":"start","region":"日本","x":1347.4,"y":208.7},
+{"no":2,"id":"jp_s1","name":"サポート","type":"support","region":"日本","x":1347.4,"y":166.0},
+{"no":3,"id":"jp_marubishi","name":"丸菱商事","type":"plain","region":"日本","x":1289.5,"y":182.1},
+{"no":4,"id":"jp_koan","name":"公安","type":"plain","region":"日本","x":1289.5,"y":227.2},
+{"no":5,"id":"jp_e1","name":"イベント","type":"event","region":"日本","x":1231.5,"y":235.1},
+{"no":6,"id":"jp_blank1","name":"","type":"blank","region":"日本","x":1231.5,"y":192.7},
+{"no":7,"id":"jp_s2","name":"サポート","type":"support","region":"日本","x":1173.5,"y":250.9},
+{"no":8,"id":"jp_air_out","name":"空港","type":"airport","region":"日本","x":1115.6,"y":254.6},
+{"no":9,"id":"th_air_in","name":"空港","type":"airport","region":"タイ","x":844.0,"y":481.3},
+{"no":10,"id":"th_blank1","name":"","type":"blank","region":"タイ","x":780.0,"y":481.3},
+{"no":11,"id":"th_e1","name":"イベント","type":"event","region":"タイ","x":716.0,"y":481.3},
+{"no":12,"id":"th_a1","name":"エージェント","type":"agent","region":"タイ","x":652.0,"y":481.3},
+{"no":13,"id":"th_choki","name":"チョッキーの別荘","type":"choki","region":"タイ","x":652.0,"y":432.0},
+{"no":14,"id":"th_s1","name":"サポート","type":"support","region":"タイ","x":716.0,"y":432.0},
+{"no":15,"id":"th_a2","name":"エージェント","type":"agent","region":"タイ","x":780.0,"y":432.0},
+{"no":16,"id":"th_blank2","name":"","type":"blank","region":"タイ","x":844.0,"y":432.0},
+{"no":17,"id":"th_s2","name":"サポート","type":"support","region":"タイ","x":844.0,"y":382.7},
+{"no":18,"id":"th_e2","name":"イベント","type":"event","region":"タイ","x":780.0,"y":382.7},
+{"no":19,"id":"th_air_out","name":"空港","type":"airport","region":"タイ","x":716.0,"y":382.7},
+{"no":20,"id":"az_air_in","name":"空港","type":"airport","region":"アゼルバイジャン","x":356.0,"y":33.3},
+{"no":21,"id":"az_s1","name":"サポート","type":"support","region":"アゼルバイジャン","x":281.3,"y":33.3},
+{"no":22,"id":"az_e1","name":"イベント","type":"event","region":"アゼルバイジャン","x":214.7,"y":33.3},
+{"no":23,"id":"az_a1","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":148.0,"y":33.3},
+{"no":24,"id":"az_s2","name":"サポート","type":"support","region":"アゼルバイジャン","x":148.0,"y":85.3},
+{"no":25,"id":"az_e2","name":"イベント","type":"event","region":"アゼルバイジャン","x":214.7,"y":85.3},
+{"no":26,"id":"az_s3","name":"サポート","type":"support","region":"アゼルバイジャン","x":281.3,"y":85.3},
+{"no":27,"id":"az_s4","name":"サポート","type":"support","region":"アゼルバイジャン","x":348.0,"y":85.3},
+{"no":28,"id":"az_a2","name":"エージェント","type":"agent","region":"アゼルバイジャン","x":348.0,"y":137.3},
+{"no":29,"id":"az_tairan","name":"タイランの屋敷","type":"tairan","region":"アゼルバイジャン","x":281.3,"y":137.3},
+{"no":30,"id":"az_e3","name":"イベント","type":"event","region":"アゼルバイジャン","x":214.7,"y":137.3},
+{"no":31,"id":"az_kenmon","name":"検問（1回休み）","type":"rest","region":"アゼルバイジャン","x":148.0,"y":137.3},
+{"no":32,"id":"gb_s1","name":"サポート","type":"support","region":"ゴルバド共和国","x":132.0,"y":321.3},
+{"no":33,"id":"gb_a1","name":"エージェント","type":"agent","region":"ゴルバド共和国","x":132.0,"y":378.7},
+{"no":34,"id":"gb_e1","name":"イベント","type":"event","region":"ゴルバド共和国","x":132.0,"y":436.0},
+{"no":35,"id":"gb_s2","name":"サポート","type":"support","region":"ゴルバド共和国","x":132.0,"y":493.3},
+{"no":36,"id":"gb_s3","name":"サポート","type":"support","region":"ゴルバド共和国","x":132.0,"y":550.7},
+{"no":37,"id":"gb_e2","name":"イベント","type":"event","region":"ゴルバド共和国","x":188.0,"y":550.7},
+{"no":38,"id":"gb_orko","name":"オルコ村","type":"orko","region":"ゴルバド共和国","x":244.0,"y":550.7},
+{"no":39,"id":"gb_shaki","name":"シャキ城","type":"shaki","region":"ゴルバド共和国","x":300.0,"y":550.7},
+{"no":40,"id":"gb_s4","name":"サポート","type":"support","region":"ゴルバド共和国","x":356.0,"y":550.7},
+{"no":41,"id":"gb_back2","name":"2マス戻る","type":"back2","region":"ゴルバド共和国","x":412.0,"y":550.7},
+{"no":42,"id":"gb_fwd4","name":"4マス進む","type":"fwd4","region":"ゴルバド共和国","x":412.0,"y":493.3},
+{"no":43,"id":"gb_a2","name":"エージェント","type":"agent","region":"ゴルバド共和国","x":412.0,"y":436.0},
+{"no":44,"id":"gb_s5","name":"サポート","type":"support","region":"ゴルバド共和国","x":412.0,"y":378.7},
+{"no":45,"id":"gb_kenmon","name":"検問（1回休み）","type":"rest","region":"ゴルバド共和国","x":412.0,"y":321.3},
+{"no":46,"id":"gb_air_out","name":"ガラマン空港","type":"airport","region":"ゴルバド共和国","x":412.0,"y":264.0},
+{"no":47,"id":"bk_air_in","name":"空港","type":"airport","region":"バルカ共和国","x":648.7,"y":174.7},
+{"no":48,"id":"bk_police","name":"バルカ警察署","type":"police","region":"バルカ共和国","x":734.0,"y":174.7},
+{"no":49,"id":"bk_a1","name":"エージェント","type":"agent","region":"バルカ共和国","x":819.3,"y":174.7},
+{"no":50,"id":"bk_s1","name":"サポート","type":"support","region":"バルカ共和国","x":904.7,"y":174.7},
+{"no":51,"id":"bk_fluorite","name":"フローライト採掘場","type":"plain","region":"バルカ共和国","x":904.7,"y":121.3},
+{"no":52,"id":"bk_blank","name":"","type":"blank","region":"バルカ共和国","x":819.3,"y":121.3},
+{"no":53,"id":"bk_s2","name":"サポート","type":"support","region":"バルカ共和国","x":734.0,"y":121.3},
+{"no":54,"id":"bk_a2","name":"エージェント","type":"agent","region":"バルカ共和国","x":648.7,"y":121.3},
+{"no":55,"id":"bk_orphan","name":"孤児院","type":"plain","region":"バルカ共和国","x":648.7,"y":68.0},
+{"no":56,"id":"bk_father","name":"父との再会","type":"father","region":"バルカ共和国","x":734.0,"y":68.0},
+{"no":57,"id":"bk_e1","name":"イベント","type":"event","region":"バルカ共和国","x":819.3,"y":68.0},
+{"no":58,"id":"bk_air_out","name":"空港","type":"airport_balka_out","region":"バルカ共和国","x":904.7,"y":68.0},
+{"no":59,"id":"jp_air_in","name":"空港","type":"airport","region":"日本","x":1392.3,"y":-40.8},
+{"no":60,"id":"jp_jikka","name":"乃木家（実家）","type":"plain","region":"日本","x":1397.4,"y":-0.5},
+{"no":61,"id":"jp_e2","name":"イベント","type":"event","region":"日本","x":1386.7,"y":39.8},
+{"no":62,"id":"jp_back_air","name":"空港に戻る","type":"back_airport","region":"日本","x":1365.1,"y":80.0},
+{"no":63,"id":"jp_goal","name":"乃木家（GOAL）","type":"goal","region":"日本","x":1368.9,"y":120.6}
 ];
 
 /* ======================= カード ======================= */
@@ -797,18 +802,18 @@ async function enforceHandLimit(i){
 const TW=66, TH=46;
 const WX = m => Math.round(m.x*1.5 - 108 + 130);
 const WY = m => Math.round(m.y*1.5 - 42 + 120);
-const WORLD_W = 2220, WORLD_H = 1040;
+const WORLD_W = 2240, WORLD_H = 1060;
 const tileXY = pos => [WX(tileOf(pos)), WY(tileOf(pos))];
 const isFlight = no => no===8 || no===19 || no===46 || no===58;
 // 背景の地図：全体の地図（OVERVIEW）の上に、国ごとの拡大図（PANELS）を重ねる。
 // 拡大図は国ごとに縮尺が違い、マスがその国の陸地の上に乗るように作ってある（架空の国はドラマの設定の位置）。
 const OVERVIEW = {src:'img/map_overview.jpg', x:-200, y:-200, w:2620, h:1440};
 const PANELS = [
-  {key:'JP',region:'日本',img:'img/map_jp.jpg',x:1591,y:-12,w:550,h:555},
+  {key:'JP',region:'日本',img:'img/map_jp.jpg',x:1591,y:-95,w:632,h:638},
   {key:'TH',region:'タイ',img:'img/map_th.jpg',x:898,y:457,w:502,h:533},
-  {key:'AZ',region:'アゼルバイジャン',img:'img/map_az.jpg',x:202,y:2,w:506,h:362},
+  {key:'AZ',region:'アゼルバイジャン',img:'img/map_az.jpg',x:101,y:-70,w:607,h:434},
   {key:'GB',region:'ゴルバド共和国',img:'img/map_gb.jpg',x:-21,y:387,w:846,h:665},
-  {key:'BK',region:'バルカ共和国',img:'img/map_bk.jpg',x:716,y:31,w:697,h:348}
+  {key:'BK',region:'バルカ共和国',img:'img/map_bk.jpg',x:716,y:-39,w:836,h:418}
 ];
 const PB = {x0:Math.min(...PANELS.map(p=>p.x)), y0:Math.min(...PANELS.map(p=>p.y)), x1:Math.max(...PANELS.map(p=>p.x+p.w)), y1:Math.max(...PANELS.map(p=>p.y+p.h))};
 const panelOf = pos => PANELS.find(p=>p.region===tileOf(pos).region);
@@ -851,12 +856,20 @@ function buildMap(){
     const a=MAP[i], b=MAP[i+1], x1=WX(a), y1=WY(a), x2=WX(b), y2=WY(b);
     if(isFlight(a.no)){
       s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#9fdcff" stroke-width="3.5" stroke-dasharray="10 9" stroke-linecap="round"/>`;
-      const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI, mx=(x1+x2)/2, my=(y1+y2)/2;
+      // 飛行機の位置（タイ→アゼルバイジャンとゴルバド→バルカの線は交わるので、飛行機が重ならないようにずらす）
+      const t={19:0.72,46:0.3}[a.no]??0.5;
+      const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI, mx=x1+(x2-x1)*t, my=y1+(y2-y1)*t;
       s+=`<g transform="translate(${mx} ${my}) rotate(${ang.toFixed(1)})"><circle r="17" fill="#0c1a3a" stroke="#9fdcff" stroke-width="2"/>`+
          `<path d="M11 0 L-3 -3 L-9 -12 L-12 -12 L-8 -3 L-12 -3 L-14 -7 L-16 -7 L-14 0 L-16 7 L-14 7 L-12 3 L-8 3 L-12 12 L-9 12 L-3 3 Z" fill="#9fdcff"/></g>`;
     } else {
       s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#04070f" stroke-width="9" stroke-linecap="round"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c3cee8" stroke-width="4" stroke-linecap="round"/>`;
     }
+  }
+  // 進む向きの矢印（マスとマスのあいだに置く。飛行機の線は飛行機の向きでわかる）
+  for(let i=0;i<MAP.length-1;i++){
+    const a=MAP[i], b=MAP[i+1]; if(isFlight(a.no)) continue;
+    const x1=WX(a), y1=WY(a), x2=WX(b), y2=WY(b), ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;
+    s+=`<path transform="translate(${(x1+x2)/2} ${(y1+y2)/2}) rotate(${ang.toFixed(1)})" d="M-5 -7 L7 0 L-5 7 Z" fill="#ffd54a" stroke="#04070f" stroke-width="2" stroke-linejoin="round"/>`;
   }
   // マス
   for(const m of MAP){
@@ -1078,7 +1091,19 @@ function updateButtons(){
   bd.disabled=!myTurn; bd.textContent = (!p.cpu && p.captured) ? '脱出ロール' : 'サイコロ';
   bi.disabled=!(pre && othersAll(S.turn).some(i=>!P(i).cpu));
 }
-function render(){ if(!S) return; renderPlayers(); renderPieces(); renderLog(); renderTurn(); updateButtons(); }
+function render(){ if(!S) return; renderPlayers(); renderPieces(); renderLog(); renderTurn(); updateButtons(); syncHud(); }
+// サイコロ・カード・確認などの画面が出ている間は、メニューとミュートのボタンをその上に重ねて押せるようにする
+function syncHud(){
+  const hud=$('#hud'), ovs=[...$('#overlays').children].filter(o=>!o.classList.contains('closing'));
+  const on=ovs.length>0 && !$('#scr-game').classList.contains('hidden');
+  hud.classList.toggle('hidden', !on); if(!on) return;
+  const app=$('#app').getBoundingClientRect();
+  for(const [id,src] of [['#hud-mute','#btn-mute'],['#hud-menu','#btn-menu']]){
+    const r=$(src).getBoundingClientRect(), e=$(id);
+    Object.assign(e.style,{left:(r.left-app.left)+'px', top:(r.top-app.top)+'px', width:r.width+'px', height:r.height+'px'});
+    e.textContent=$(src).textContent;
+  }
+}
 function toast(msg){
   const box=$('#toasts'); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; box.appendChild(t);
   while(box.children.length>3) box.firstChild.remove();
@@ -1093,7 +1118,7 @@ function overlay(cls=''){
   const o=document.createElement('div'); o.className='ov '+cls; $('#overlays').appendChild(o);
   requestAnimationFrame(()=>o.classList.add('show')); return o;
 }
-function closeOv(o){ o.classList.remove('show'); if(FAST) o.remove(); else setTimeout(()=>o.remove(),180); }
+function closeOv(o){ o.classList.remove('show'); o.classList.add('closing'); if(FAST) o.remove(); else setTimeout(()=>o.remove(),180); syncHud(); }
 const ui = {
   modal({title='',body='',buttons=[{label:'OK',value:true}],auto=0,cls=''}={}){
     return new Promise(res=>{
@@ -2017,7 +2042,7 @@ function showResults(){
   }).join('');
   showScreen('result'); Snd.play('goal');
 }
-function showScreen(n){ ['loading','title','game','result'].forEach(k=>$('#scr-'+k).classList.toggle('hidden',k!==n)); if(n==='game') requestAnimationFrame(applyCam); }
+function showScreen(n){ ['loading','title','game','result'].forEach(k=>$('#scr-'+k).classList.toggle('hidden',k!==n)); if(n==='game') requestAnimationFrame(applyCam); syncHud(); }
 
 /* ======================= タイトル画面 ======================= */
 const setup = {count:3, players:CHARAS.map(()=>({name:'',cpu:false}))};
@@ -2055,7 +2080,7 @@ async function startNew(){
   gameLoop();
 }
 function showRules(){
-  ui.modal({title:'遊び方',body:`<div class="rules">
+  ui.modal({title:'遊び方',cls:'top',body:`<div class="rules">
     <p>2〜5人が別班の一員になり、日本の司令室（START）からタイ → アゼルバイジャン → ゴルバド共和国 → バルカ共和国を回って乃木家（GOAL）を目指します。</p>
     <h4>手番の流れ</h4>①サイコロを振る前に、サポートカードを何枚でも使える ②サイコロ（1〜6）の数だけ進む ③止まったマスの効果を処理（通過しただけでは効果なし）。ゴールは目がちょうどでなくてもOK。
     <h4>得点</h4>着順：1着50pt・2着40pt・3着30pt・4着20pt・5着10pt。情報チップ1枚10pt（「核融合データ」も1枚分）。合計点がいちばん多い人の優勝！
@@ -2093,20 +2118,27 @@ async function openHand(){
   });
   if(res && res.use && T.phase==='preroll' && !interruptP) fireAction(res);
 }
+function toggleMute(){
+  Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); Bgm.apply(0.3);
+  $('#btn-mute').textContent=$('#hud-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted});
+}
+let menuOpen=false;
 function openMenu(){
-  ui.modal({title:'メニュー',body:'',buttons:[
+  if(menuOpen) return; menuOpen=true;
+  ui.modal({title:'メニュー',body:'',cls:'top',buttons:[
     {label:'遊び方',value:'rules'},{label:'ログをすべて見る',value:'log'},{label:Bgm.off?'BGMをオンにする':'BGMをオフにする',value:'bgm'},{label:'タイトルに戻る（中断）',value:'title'},{label:'閉じる',value:null,cls:'ghost'}]})
   .then(v=>{
+    menuOpen=false;
     if(v==='rules') showRules();
     else if(v==='bgm'){ Snd.init(); Bgm.toggle(); toast(Bgm.off?'BGMをオフにしました':'BGMをオンにしました'); }
     else if(v==='log') showLog();
-    else if(v==='title') ui.choice('タイトルに戻る','中断してタイトルに戻りますか？<br>あとで「続きから」を選ぶと、この手番の最初から再開できます。',[{label:'タイトルに戻る',value:true,cls:'red'},{label:'やめる',value:false}])
+    else if(v==='title') ui.modal({title:'タイトルに戻る',cls:'top',body:'<p>中断してタイトルに戻りますか？<br>あとで「続きから」を選ぶと、この手番の最初から再開できます。</p>',buttons:[{label:'タイトルに戻る',value:true,cls:'red'},{label:'やめる',value:false}]})
       .then(ok=>{ if(ok) location.reload(); });
   });
 }
 function showLog(){
   if(!S) return;
-  ui.modal({title:'ログ',body:`<div class="loglist">${S.log.slice().reverse().map(m=>`<div>${esc(m)}</div>`).join('')}</div>`,buttons:[{label:'閉じる',value:1}]});
+  ui.modal({title:'ログ',cls:'top',body:`<div class="loglist">${S.log.slice().reverse().map(m=>`<div>${esc(m)}</div>`).join('')}</div>`,buttons:[{label:'閉じる',value:1}]});
 }
 
 /* ======================= 起動 ======================= */
@@ -2126,7 +2158,12 @@ function bindUI(){
   $('#btn-int').onclick=doInterrupt;
   $('#btn-menu').onclick=openMenu;
   $('#log').onclick=showLog;
-  $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); Bgm.apply(0.3); $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
+  $('#btn-mute').onclick=toggleMute;
+  $('#hud-mute').onclick=toggleMute;
+  $('#hud-menu').onclick=openMenu;
+  // 画面が出たり消えたりしたら、上に重ねるボタンを出し直す
+  new MutationObserver(syncHud).observe($('#overlays'),{childList:true});
+  window.addEventListener('resize',()=>syncHud());
   $('#btn-fit').onclick=camFit;
   $('#btn-follow').onclick=()=>{ cam.follow=!cam.follow; $('#btn-follow').classList.toggle('on',cam.follow); if(cam.follow && S) camFollow(S.turn); };
   let rzT=null;
