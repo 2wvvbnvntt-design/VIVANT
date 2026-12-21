@@ -494,7 +494,8 @@ const Snd = {
     try{
       if(!this.ctx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; this.ctx=new AC();
         const len=this.ctx.sampleRate*0.5; this.nbuf=this.ctx.createBuffer(1,len,this.ctx.sampleRate);
-        const d=this.nbuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; }
+        const d=this.nbuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+        Voice.preload(); }
       if(this.ctx.state==='suspended') this.ctx.resume();
     }catch(e){}
   },
@@ -529,6 +530,50 @@ const Snd = {
         case 'click': this.tone(1100,.03,{type:'square',vol:.025}); break;
       }
     }catch(e){}
+  }
+};
+
+/* ======================= カード音声 ======================= */
+// サポートカード・イベントカードが発動したときに流す音声。
+//   1) 音声ファイル（mp3など）を sound/ フォルダに入れる
+//   2) 下の VOICE_FILES に「カードID:'ファイル名',」を1行足す（カードIDは img/README.txt の一覧）
+//      1枚に複数の音声を割り当てるときは配列にすると、発動のたびにランダムで1つ流れる
+// 登録のないカードは何も流れない。ミュート中と ?fast=1 のときも流れない。
+const VOICE_DIR = 'sound/';
+const VOICE_VOL = 1.0;          // 音声の音量（0〜1）
+const VOICE_MAX_WAIT = 8000;    // CPUのカード表示を音声の終わりまで延ばすときの上限（ミリ秒）
+const VOICE_FILES = {
+  // 例）C01:'C01.mp3',
+  // 例）C30:['C30_a.mp3','C30_b.mp3'],
+};
+const Voice = {
+  bufs:{}, cur:null, tok:0,
+  files(id){ const f=VOICE_FILES[id]; return !f ? [] : Array.isArray(f) ? f : [f]; },
+  load(file){
+    if(!this.bufs[file]) this.bufs[file] = fetch(VOICE_DIR+encodeURIComponent(file))
+      .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+      .then(ab=>new Promise((res,rej)=>Snd.ctx.decodeAudioData(ab,res,rej)))   // 古いSafariはコールバック形式のみ
+      .catch(e=>{ console.warn('音声を読み込めませんでした：'+VOICE_DIR+file, e); return null; });
+    return this.bufs[file];
+  },
+  // 最初に画面をタップしたとき（音が出せるようになったとき）に全部読み込んでおく
+  preload(){ if(Snd.ctx) Object.keys(VOICE_FILES).forEach(id=>this.files(id).forEach(f=>this.load(f))); },
+  stop(){ this.tok++; if(this.cur){ try{ this.cur.stop(); }catch(e){} this.cur=null; } },
+  // カードの音声を流す（前の音声が流れていたら止める）。
+  // 戻り値：流れ終わる時刻（performance.now() 基準のミリ秒）。流さなかったときは0
+  async play(id){
+    const list=this.files(id);
+    if(!list.length || Snd.muted || !Snd.ctx || FAST) return 0;
+    const tok=++this.tok, file=list[Math.floor(Math.random()*list.length)];
+    const buf=await Promise.race([this.load(file), sleep(1500).then(()=>null)]);   // 読み込みが遅いときはあきらめる
+    if(!buf || tok!==this.tok || Snd.muted) return 0;
+    if(this.cur){ try{ this.cur.stop(); }catch(e){} }
+    try{
+      const c=Snd.ctx, src=c.createBufferSource(), g=c.createGain();
+      g.gain.value=VOICE_VOL; src.buffer=buf; src.connect(g).connect(c.destination); src.start();
+      this.cur=src; src.onended=()=>{ if(this.cur===src) this.cur=null; };
+      return performance.now()+buf.duration*1000;
+    }catch(e){ return 0; }
   }
 };
 
@@ -1021,8 +1066,10 @@ const ui = {
     o.appendChild(w); o.onclick=()=>closeOv(o);
   },
   // カードを裏面から表に返して見せる
-  cardReveal(id,{kind='support',caption='',auto=0,backOnly=false}={}){
+  // voice:true のときは表に返したところでカード音声を流し、auto（CPU用の自動で閉じる）なら音声の終わりまで待つ
+  cardReveal(id,{kind='support',caption='',auto=0,backOnly=false,voice=false}={}){
     return new Promise(res=>{
+      let vEnd=Promise.resolve(0);
       const o=overlay(), w=document.createElement('div'); w.className='reveal';
       w.innerHTML=`<div class="rv-cap">${caption}</div><div class="flip pop"><div class="flip-in"><div class="face back"></div><div class="face front"></div></div></div><div class="rv-text"></div><div class="rv-btn"></div>`;
       w.querySelector('.back').appendChild(cardEl('back_'+kind));
@@ -1030,11 +1077,13 @@ const ui = {
       o.appendChild(w); Snd.play('card');
       let done=false; const fin=()=>{ if(done) return; done=true; closeOv(o); res(); };
       setTimeout(()=>{
-        if(!backOnly){ w.querySelector('.flip-in').classList.add('flipped'); Snd.play('card'); }
+        if(!backOnly){ w.querySelector('.flip-in').classList.add('flipped'); Snd.play('card'); if(voice) vEnd=Voice.play(id); }
         setTimeout(()=>{
           if(!backOnly){ const c=CARD[id], tx=w.querySelector('.rv-text');
             tx.innerHTML=`<h4>${esc(c.name)}</h4>${esc(c.text)}<div class="note">補足：${esc(c.note)}</div>`; tx.classList.add('show'); }
-          if(auto) setTimeout(fin, auto*SPD);
+          if(auto) Promise.all([sleep(auto*SPD), vEnd]).then(([,end])=>{
+            const rest=Math.min(end-performance.now(), VOICE_MAX_WAIT);
+            if(rest>0) setTimeout(fin, rest); else fin(); });
           else { const b=document.createElement('button'); b.className='btn red big'; b.textContent='OK'; b.onclick=()=>{ Snd.play('click'); fin(); }; w.querySelector('.rv-btn').appendChild(b); }
         }, (backOnly?150:650)*SPD);
       }, 380*SPD);
@@ -1098,8 +1147,8 @@ function dieHTML(v){ let s='<div class="die">'; for(let k=0;k<9;k++) s+=`<i clas
 
 // 使ったカードをみんなに見せる
 async function showPlayed(i,id,caption){
-  if(P(i).cpu || (caption && P(S.turn).cpu)) await ui.cardReveal(id,{kind:'support',caption:caption||`${esc(nm(i))}が使った`,auto:1300});
-  else toast(caption || `「${CARD[id].name}」を使った`);
+  if(P(i).cpu || (caption && P(S.turn).cpu)) await ui.cardReveal(id,{kind:'support',caption:caption||`${esc(nm(i))}が使った`,auto:1300,voice:true});
+  else { Voice.play(id); toast(caption || `「${CARD[id].name}」を使った`); }
 }
 async function revealHand(i,title){
   await ui.viewCards(title||`${esc(nm(i))}の手札（${P(i).hand.length}枚）`, P(i).hand, {auto: humansExist()?0:1500});
@@ -1539,7 +1588,7 @@ async function drawEvent(pi,depth){
   if(!u) return say('イベントカードの山札も捨て札もない');
   const id=cid(u); S.limbo.push(u);
   log(`${nm(pi)}がイベントカード「${CARD[id].name}」を引いた`);
-  await ui.cardReveal(id,{kind:'event',caption:`${esc(nm(pi))}がイベントカードを引いた`,auto:P(pi).cpu?1700:0});
+  await ui.cardReveal(id,{kind:'event',caption:`${esc(nm(pi))}がイベントカードを引いた`,auto:P(pi).cpu?1700:0,voice:true});
   try{ await EVT[id]({pi,depth,id}); }
   finally{ const k=S.limbo.indexOf(u); if(k>=0){ S.limbo.splice(k,1); S.discards.event.push(u); } render(); }
 }
@@ -1586,7 +1635,7 @@ async function resolveTile(pi,depth=0){
     case 'back2': await say('2マス戻る'); await moveSteps(pi,-2); await resolveTile(pi,depth+1); break;
     case 'fwd4': await say('4マス進む'); await moveSteps(pi,4); await resolveTile(pi,depth+1); break;
     case 'choki': await tileChoki(pi); break;
-    case 'tairan': await say('タイランの屋敷：「タイランとの取引」が発動'); if(!p.cpu) await ui.cardReveal('C47',{kind:'event',caption:'タイランの屋敷'}); await tairanDeal(pi); break;
+    case 'tairan': await say('タイランの屋敷：「タイランとの取引」が発動'); if(!p.cpu) await ui.cardReveal('C47',{kind:'event',caption:'タイランの屋敷',voice:true}); else Voice.play('C47'); await tairanDeal(pi); break;
     case 'orko': {
       const v=await rollSpecial(pi,'オルコ村','偶数ならサポートカードを1枚引ける');
       if(v%2===0){ await say(`オルコ村：${v}（偶数）！サポートカードを1枚引く`); await drawSupport(pi); }
@@ -1630,7 +1679,7 @@ async function rollForMove(pi){
   if(has(pi,'C02') && !T.rerollUsed && !T.forced){
     const re = p.cpu ? aiReroll(pi,total) : await ui.choice('ドラム',`出目は${total}です。ドラムの効果で振り直しますか？（1手番に1回）`,[{label:'振り直す',value:true,cls:'red'},{label:'このまま進む',value:false}]);
     if(re){
-      T.rerollUsed=true; vals=vals.map(()=>rint(1,6)); total=vals.reduce((a,b)=>a+b,0);
+      T.rerollUsed=true; Voice.play('C02'); vals=vals.map(()=>rint(1,6)); total=vals.reduce((a,b)=>a+b,0);
       await ui.dice(vals,{title:'ドラムで振り直し',hold:p.cpu?650:850});
       log(`${nm(pi)}はドラムで振り直した → ${total}`);
     }
@@ -1721,7 +1770,7 @@ async function doInterrupt(){
         const v=await ui.pickNumber('劉銘軒',`${esc(nm(cur))}の出目を選んでください。`);
         const u=findUid(who,'C05'); removeFromHand(who,u); discardCard(u);
         T.forced={value:v,by:who};
-        log(`${nm(who)}が劉銘軒で割り込んだ！${nm(cur)}の出目が決められた`); Snd.play('alarm');
+        log(`${nm(who)}が劉銘軒で割り込んだ！${nm(cur)}の出目が決められた`); Snd.play('alarm'); Voice.play('C05');
       }
     }
     if(!P(cur).cpu) await ui.passTo(cur,'スマホを手番の人に戻してください。');
@@ -1937,7 +1986,7 @@ function bindUI(){
   $('#btn-int').onclick=doInterrupt;
   $('#btn-menu').onclick=openMenu;
   $('#log').onclick=showLog;
-  $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
+  $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
   $('#btn-fit').onclick=camFit;
   $('#btn-follow').onclick=()=>{ cam.follow=!cam.follow; $('#btn-follow').classList.toggle('on',cam.follow); if(cam.follow && S) camFollow(S.turn); };
   window.addEventListener('resize',()=>applyCam());

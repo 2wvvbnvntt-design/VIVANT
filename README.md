@@ -184,7 +184,10 @@ iPhoneはSafariの共有ボタン→「ホーム画面に追加」、Androidは�
 | `img/chip_*.jpg` | 国旗チップ |
 | `img/map_overview.jpg` | 全体の地図 |
 | `img/map_jp.jpg`ほか | 国ごとの拡大図（日本・タイ・アゼルバイジャン・ゴルバド・バルカ） |
+| `sound/` | カード発動時の音声（入れ方は `sound/README.txt`） |
 
 マスの配置は `index.html` の `MAP`、カードの内容と枚数は `CARDS`、カードの効果は `SUP`（サポート）と `EVT`（イベント）に、カードIDごとの関数で書いてあります。
+
+カードの音声は `sound/` に音声ファイルを入れて、`index.html` の `VOICE_FILES` に「カードID:'ファイル名'」を足すと、そのカードの発動時に流れます。登録のないカードは何も流れません。
 
 地図の国境・海岸線データは [Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン）を使っています。
