@@ -1642,7 +1642,12 @@ async function resolveTile(pi,depth=0){
       else await say(`オルコ村：${v}（奇数）…何も起きなかった`);
       break; }
     case 'shaki':
-      if(shakiImmune(pi)) await say(`シャキ城：${nm(pi)}は【悪役】カードを持っているので捕まらない`, 900);
+      if(shakiImmune(pi)){
+        // 守ってくれた【悪役】カードの音声を流す（複数持っているときは音声のあるものからランダム）
+        const ids=p.hand.map(cid).filter(id=>CARD[id].shaki), withV=ids.filter(id=>Voice.files(id).length), pool=withV.length?withV:ids;
+        Voice.play(pool[Math.floor(Math.random()*pool.length)]);
+        await say(`シャキ城：${nm(pi)}は【悪役】カードを持っているので捕まらない`, 900);
+      }
       else { p.captured=true; Snd.play('bad'); await say(`シャキ城で捕まった！${nm(pi)}は次の番から1か6で脱出`, 900); }
       break;
     case 'police': {
