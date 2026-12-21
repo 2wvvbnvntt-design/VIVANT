@@ -21,7 +21,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--text);overflow:hidden
 body{position:fixed;inset:0}
 #app{position:relative;margin:0 auto;max-width:430px;height:100%;overflow:hidden;
   background:radial-gradient(130% 70% at 50% 0%,#14244e 0%,#080d1d 55%,#03050a 100%)}
-@media (min-width:431px){ body{background:#020307} #app{box-shadow:0 0 0 1px #18213d,0 0 80px rgba(0,0,0,.9)} }
+@media (min-width:431px) and (max-width:599px){ body{background:#020307} #app{box-shadow:0 0 0 1px #18213d,0 0 80px rgba(0,0,0,.9)} }
 .screen{position:absolute;inset:0;display:flex;flex-direction:column}
 .hidden{display:none!important}
 button{font:inherit;color:inherit;border:none;cursor:pointer;min-height:44px;border-radius:10px;font-weight:700;touch-action:manipulation}
@@ -43,7 +43,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* ---------- タイトル ---------- */
 #scr-title{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-.title-wrap{padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px}
+.title-wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 22px);display:flex;flex-direction:column;gap:12px}
 .logo{text-align:center;margin:8px 0 2px;position:relative}
 .logo-v{display:block;font-size:58px;font-weight:900;letter-spacing:.16em;line-height:1;color:#fff;
   text-shadow:0 0 2px #fff,0 0 22px rgba(255,30,40,.75),0 4px 0 #6b0007}
@@ -98,7 +98,8 @@ button:disabled{opacity:.35;cursor:default}
 .toast.out{opacity:0;transform:translateY(-6px)}
 #bottom{flex:0 0 auto;background:linear-gradient(#0a1126f0,#060a18);border-top:1px solid #1c2a55;padding:0 8px calc(env(safe-area-inset-bottom,0px) + 8px)}
 #log{padding:5px 2px 4px;font-size:11.5px;line-height:1.45;color:#8f9bb8;min-height:56px;cursor:pointer}
-#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:none}
+#log div:nth-last-child(-n+3){display:block}
 #log div:last-child{color:#f0f3fa}
 #actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px}
 #actions button{min-height:56px;font-size:16px}
@@ -165,7 +166,7 @@ button:disabled{opacity:.35;cursor:default}
 /* カード公開 */
 .reveal{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;max-height:100%;overflow-y:auto;touch-action:pan-y}
 .rv-cap{font-size:15px;font-weight:900;text-align:center;text-shadow:0 2px 8px #000}
-.flip{width:58%;max-width:250px;perspective:1100px;flex:0 0 auto}
+.flip{width:58%;max-width:min(250px,34vh);perspective:1100px;flex:0 0 auto}
 .flip-in{position:relative;width:100%;padding-top:145.6%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
 .flip-in.flipped{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -215,7 +216,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 結果 */
 #scr-result{overflow-y:auto;touch-action:pan-y}
-.res-wrap{padding:calc(env(safe-area-inset-top,0px) + 22px) 14px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:10px}
+.res-wrap{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 22px) 14px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;gap:10px}
 .res-h{text-align:center;font-size:30px;font-weight:900;letter-spacing:.12em;text-shadow:0 0 18px rgba(255,40,50,.6)}
 .res-h small{display:block;font-size:12px;color:var(--muted);letter-spacing:.3em}
 .rrow{display:flex;gap:10px;align-items:center;background:rgba(10,18,40,.9);border:1px solid #263a70;border-radius:12px;padding:10px}
@@ -231,6 +232,54 @@ button:disabled{opacity:.35;cursor:default}
 .loglist div{border-bottom:1px solid #1a2547;padding:2px 0}
 .rules{font-size:13px;line-height:1.65}
 .rules h4{margin:10px 0 2px;color:#ffd0d3}
+/* ===================== 大きい画面（iPad・パソコン） ===================== */
+/* 幅600px以上：画面いっぱいに広げ、文字やボタンを少し大きくする（iPadの縦向きなど） */
+@media (min-width:600px){
+  #app{max-width:none}
+  .ov{padding-left:24px;padding-right:24px}
+  .modal{max-width:600px}
+  .reveal{max-width:440px}
+  .pl{font-size:12.5px;padding:5px 7px}
+  .pl-dot{flex-basis:22px;height:22px;font-size:11.5px}
+  .chp{font-size:11px} .chp img{width:18px;height:12px}
+  .pl-s{font-size:11px}
+  #turn-label{font-size:15px}
+  #log{font-size:13px}
+  #actions{max-width:640px;margin:0 auto}
+  .hstrip .cth{flex-basis:104px}
+  .detail .card{flex:0 0 min(42%,240px);width:min(42%,240px)}
+  .cgrid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .cth .nm{font-size:11.5px}
+}
+/* 横長で高さもある画面（iPadの横向き・パソコン）：左にマップ、右にプレイヤー・ログ・ボタンを並べる */
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (min-height:560px){
+  #scr-game{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,380px);grid-template-rows:auto minmax(0,1fr)}
+  #map-wrap{grid-column:1;grid-row:1 / span 2}
+  #topbar{grid-column:2;grid-row:1;padding:10px 10px 4px;border-bottom:none;border-left:1px solid #1c2a55;background:#0a1126}
+  #players{grid-template-columns:minmax(0,1fr)!important;gap:6px}
+  .pl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;font-size:14px;padding:7px 10px;border-radius:10px}
+  .pl-h{grid-column:1}
+  .pl-c{grid-column:1;margin-top:4px}
+  .pl-s{grid-column:2;grid-row:1 / span 2;flex-direction:column;align-items:flex-end;font-size:12.5px;gap:3px}
+  .pl-dot{flex-basis:28px;height:28px;font-size:14px;border-width:2px}
+  .chp{font-size:12.5px} .chp img{width:22px;height:15px} .chp b{font-size:10.5px;line-height:13px}
+  #turnbar{padding:8px 0 0 2px}
+  #turn-label{font-size:16px;white-space:normal}
+  #turn-label small{display:block;margin:2px 0 0;font-size:12px}
+  #bottom{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;border-top:none;border-left:1px solid #1c2a55;padding:0 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+  #log{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;line-height:1.5;border-top:1px solid #1c2a55;padding:8px 2px;
+    -webkit-mask-image:linear-gradient(transparent,#000 36px);mask-image:linear-gradient(transparent,#000 36px)}
+  #log div{display:block;flex:0 0 auto;white-space:normal;padding:2px 0;border-bottom:1px solid #121c3a}
+  #actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:none;margin:0}
+  #actions button{min-height:52px;font-size:16px}
+  #btn-dice{grid-column:1 / -1;order:-1;min-height:68px;font-size:22px}
+  .map-ctrl{right:12px;bottom:12px}
+  .modal{max-width:640px}
+  .m-title{font-size:19px}
+  .m-body{font-size:15px}
+  .detail .dtx{font-size:14px}
+  .toast{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -587,7 +636,7 @@ const Voice = {
 // sound/bgm.m4a（オリジナル曲）をループで流す。最初に画面をタップして音が出せるようになったときに読み込んで流し始める。
 // ミュート（🔊）中と ?fast=1 のときは流さない。メニューの「BGM」でオン・オフを切り替えられる（設定は保存される）。
 const BGM_FILE = 'sound/bgm.m4a';
-const BGM_VOL = 0.35;        // BGMの音量（0〜1）。効果音やカード音声より小さめにしている
+const BGM_VOL = 0.15;        // BGMの音量（0〜1）。効果音やカード音声のじゃまにならないよう小さめ
 const BGM_LOOP_SEC = 80;     // 曲の1回分の長さ（秒）。ループの位置合わせに使う（曲を差し替えたら合わせる）
 const BGM_DUCK = 0.35;       // カード音声が流れている間は、BGMをこの割合まで下げる
 const Bgm = {
@@ -875,7 +924,7 @@ function camFollow(i){
   const [x,y]=tileXY(P(i).pos), p=panelOf(P(i).pos), [w,h]=viewSize();
   if(!p){ camTo(x,y,Math.max(cam.s,0.8)); return; }
   // その国の拡大図がなるべく画面に入る大きさ（小さくなりすぎないよう下限あり）
-  const s=clamp(Math.min(w/(p.w+16), h/(p.h+16)), 0.8, 1.1), hw=w/2/s-40, hh=h/2/s-40;
+  const s=clamp(Math.min(w/(p.w+16), h/(p.h+16)), 0.8, 1.6), hw=w/2/s-40, hh=h/2/s-40;
   const cx=clamp(p.x+p.w/2, x-hw, x+hw), cy=clamp(p.y+p.h/2, y-hh, y+hh);
   camTo(cx,cy,s);
 }
@@ -1010,7 +1059,7 @@ function renderPlayers(){
 }
 function renderLog(){
   if(!S) return;
-  $('#log').innerHTML=S.log.slice(-3).map(m=>`<div>${esc(m)}</div>`).join('');
+  $('#log').innerHTML=S.log.slice(-14).map(m=>`<div>${esc(m)}</div>`).join('');
 }
 function renderTurn(){
   const p=P(S.turn);
@@ -2080,7 +2129,8 @@ function bindUI(){
   $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); Bgm.apply(0.3); $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
   $('#btn-fit').onclick=camFit;
   $('#btn-follow').onclick=()=>{ cam.follow=!cam.follow; $('#btn-follow').classList.toggle('on',cam.follow); if(cam.follow && S) camFollow(S.turn); };
-  window.addEventListener('resize',()=>applyCam());
+  let rzT=null;
+  window.addEventListener('resize',()=>{ applyCam(); clearTimeout(rzT); rzT=setTimeout(()=>{ if(S && !S.finished && $('#scr-game').offsetParent) camFollow(S.turn); },250); });
   const st=loadSettings(); Snd.muted=!!st.muted; Bgm.off=!!st.bgmOff; $('#btn-mute').textContent=Snd.muted?'🔇':'🔊';
   // 画面を切り替えたりスマホを閉じたりしたら音を止め、戻ってきたら再開する
   document.addEventListener('visibilitychange',()=>{ try{ if(!Snd.ctx) return; if(document.hidden) Snd.ctx.suspend(); else Snd.ctx.resume(); }catch(e){} });
