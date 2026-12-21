@@ -145,6 +145,7 @@ button:disabled{opacity:.35;cursor:default}
 .dtx .note{margin-top:6px;font-size:11.5px;color:var(--muted)}
 .reason{margin-top:8px;padding:7px 9px;border-radius:8px;background:#1a2446;color:#ffd0d3;font-size:12px}
 .kbadge{display:inline-block;margin-top:6px;padding:2px 7px;border-radius:5px;background:#245a3a;font-size:11px}
+.kbadge.int{background:#6a2f2a}
 .plist button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:8px;padding:6px 12px;background:#14214a;border:1px solid #2b3d70}
 .plist .sub{font-size:11px;color:var(--muted);font-weight:400}
 .numgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;justify-items:center}
@@ -371,32 +372,35 @@ const MAP = [
 ];
 
 /* ======================= カード ======================= */
-// kind: support / event, count: 枚数, keep: 【キープ】, villain: 【悪役】, shaki: シャキ城の効果を受けない
+// kind: support / event, count: 枚数, villain: 【悪役】, shaki: シャキ城の効果を受けない
+// サポートカードは原則、自分の番（サイコロを振る前）に使う。次の2つはその例外：
+//   int:  【割込み】ほかの人の番でも使える（使い方は INT_USE と chingis を参照）
+//   perm: 【永続】持っている限り自動で効果が続く（使うカードではない）
 const CARDS = [
 {id:'C01',kind:'support',name:'ブルーウォーカー',count:1,text:'プレイヤーを1人指名し、以下のいずれかの効果を選択する。①次の番、コマを反対方向に進めさせる。②そのプレイヤーの手札を確認して1枚貰う。',note:'①は指名した人の次の手番だけ、サイコロで進む向きが逆になる'},
-{id:'C02',kind:'support',name:'ドラム',count:1,keep:true,text:'【キープ】このカードを所持しているプレイヤーは、自分の番ごとにサイコロを振り直すことができる。',note:'振り直しは1手番に1回で、振り直した目を使う'},
-{id:'C03',kind:'support',name:'チンギス',count:1,text:'このカードは、自分や自分のコマがカードの効果の対象となったときに使用できる。その効果を無効にする。',note:'対象になった瞬間に「使う／使わない」を確認する。他人の番でも使える'},
+{id:'C02',kind:'support',name:'ドラム',count:1,perm:true,text:'【永続】このカードを所持しているプレイヤーは、自分の番ごとにサイコロを振り直すことができる。',note:'振り直しは1手番に1回で、振り直した目を使う'},
+{id:'C03',kind:'support',name:'チンギス',count:1,int:true,text:'【割込み】このカードは、自分や自分のコマがカードの効果の対象となったときに使用できる。その効果を無効にする。',note:'対象になった瞬間に「使う／使わない」を確認する。他人の番でも使える'},
 {id:'C04',kind:'support',name:'アリ',count:1,text:'手札を1枚山札に戻してから1枚引く。',note:'戻したカードは山札に入れてシャッフルする'},
-{id:'C05',kind:'support',name:'劉銘軒',count:1,text:'サイコロを振る代わりに、出目を任意の数字（1〜6）にできる。このカードは他のプレイヤーの番でも使用できる。',note:'他人の番では、その人のサイコロの目を使った人が決める（「割り込み」ボタンから使う）'},
+{id:'C05',kind:'support',name:'劉銘軒',count:1,int:true,text:'【割込み】サイコロを振る代わりに、出目を任意の数字（1〜6）にできる。',note:'他人の番では、その人のサイコロの目を使った人が決める（「割り込み」ボタンから使う）'},
 {id:'C06',kind:'support',name:'自白剤',count:1,text:'プレイヤーを1人指名し、手札を公開させる。',note:'指名した人の手札を画面に表示する'},
 {id:'C07',kind:'support',name:'別班儀礼曲',count:1,text:'この番、サイコロを2回振れる。',note:'2回振った合計の数だけ進む'},
-{id:'C08',kind:'support',name:'核融合データ',count:1,text:'このカードは情報チップ1枚として扱うことができる。',note:'使うカードではない。ゲーム終了時に手札にあればチップ1枚（10pt）として数える'},
+{id:'C08',kind:'support',name:'核融合データ',count:1,perm:true,text:'【永続】このカードは情報チップ1枚として扱うことができる。',note:'使うカードではない。ゲーム終了時に手札にあればチップ1枚（10pt）として数える'},
 {id:'C09',kind:'support',name:'山本巧',count:1,villain:true,text:'【悪役】',note:'効果なしで使えない。【悪役】に関係するイベントカードの対象になる'},
 {id:'C10',kind:'support',name:'ワニズ',count:1,villain:true,text:'【悪役】',note:'山本巧と同じ'},
 {id:'C11',kind:'support',name:'ゴビ',count:1,villain:true,text:'【悪役】',note:'山本巧と同じ'},
-{id:'C12',kind:'support',name:'樊林杏',count:1,villain:true,shaki:true,text:'【悪役】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'持っているだけで効果がある。使えない'},
-{id:'C13',kind:'support',name:'周浩然',count:1,villain:true,shaki:true,text:'【悪役】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'樊林杏と同じ'},
-{id:'C14',kind:'support',name:'李茗沢',count:1,villain:true,shaki:true,text:'【悪役】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'樊林杏と同じ'},
-{id:'C15',kind:'support',name:'沈俊宇',count:1,villain:true,shaki:true,text:'【悪役】フードロスニキ。右隣のプレイヤーの手札をランダムに1枚選び捨てさせる。また、このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'「使う」と前半の効果が発動して捨て札になる。持っている間は後半の効果が続く'},
+{id:'C12',kind:'support',name:'樊林杏',count:1,villain:true,shaki:true,perm:true,text:'【悪役】【永続】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'持っているだけで効果がある。使えない'},
+{id:'C13',kind:'support',name:'周浩然',count:1,villain:true,shaki:true,perm:true,text:'【悪役】【永続】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'樊林杏と同じ'},
+{id:'C14',kind:'support',name:'李茗沢',count:1,villain:true,shaki:true,perm:true,text:'【悪役】【永続】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'樊林杏と同じ'},
+{id:'C15',kind:'support',name:'沈俊宇',count:1,villain:true,shaki:true,perm:true,text:'【悪役】フードロスニキ。右隣のプレイヤーの手札をランダムに1枚選び捨てさせる。【永続】このカードを所持しているプレイヤーのコマはシャキ城の効果を受けない。',note:'「使う」と前半の効果が発動して捨て札になる。持っている間は後半の効果が続く'},
 {id:'C16',kind:'support',name:'チョッキーのプライベートジェット',count:3,text:'次の国の1つ目の空港マスに移動する。',note:'移動先は、日本→9番、タイ→20番、アゼルバイジャン→46番、ゴルバド共和国→47番、バルカ共和国→59番（このときゾロ目チャレンジはしない）。59番以降では使えない'},
 {id:'C17',kind:'support',name:'私に嘘はつかないで',count:1,text:'プレイヤー1人の手札を確認してカードを1枚選び、自分の手札1枚と交換する。',note:'自分の手札が0枚なら使えない'},
-{id:'C18',kind:'support',name:'F',count:1,keep:true,text:'【キープ】このカードを所持しているプレイヤーのコマは、サイコロで出た目の数より1マス多く進む。',note:'持っているだけで効果がある'},
+{id:'C18',kind:'support',name:'F',count:1,perm:true,text:'【永続】このカードを所持しているプレイヤーのコマは、サイコロで出た目の数より1マス多く進む。',note:'持っているだけで効果がある'},
 {id:'C19',kind:'support',name:'東条翔太',count:1,text:'プレイヤーを1人指名し、1回休みにする。',note:'自分以外から指名する'},
 {id:'C20',kind:'support',name:'接触コード（#32118）',count:2,text:'他に接触コードを所持しているプレイヤーがいる場合に使用できる。自分から交互にノックを行い、その後お互いの接触コードを捨てる。コードが一致した場合、お互いのコマを5マス進める。',note:'相手は接触コードを持っている人から選ぶ。ノック演出（コードの数字の回数ずつ「コン」と表示）のあと、番号が同じなら2人とも5マス進む'},
 {id:'C21',kind:'support',name:'接触コード（#32447）',count:2,text:'他に接触コードを所持しているプレイヤーがいる場合に使用できる。自分から交互にノックを行い、その後お互いの接触コードを捨てる。コードが一致した場合、お互いのコマを5マス進める。',note:'相手は接触コードを持っている人から選ぶ。ノック演出（コードの数字の回数ずつ「コン」と表示）のあと、番号が同じなら2人とも5マス進む'},
 {id:'C22',kind:'support',name:'アディエル',count:1,text:'手札を1枚捨てて、自分のコマを3マス進める。',note:'ほかに捨てる手札がないと使えない'},
 {id:'C23',kind:'support',name:'ザイールの自爆テロ',count:1,text:'自分と、自分のコマの前後3マス以内にコマがあるプレイヤーは1回休み。',note:'距離はマップの番号（no）の差で数える'},
-{id:'C24',kind:'support',name:'規律の遵守',count:1,keep:true,text:'【キープ】このカードを所持している限り、自分のコマはサイコロの出た目の数より1少なく進まなければならない。',note:'引いたら手札に入るハズレ。最低0マス。Fと両方持っていれば打ち消し合う'},
+{id:'C24',kind:'support',name:'規律の遵守',count:1,perm:true,text:'【永続】このカードを所持している限り、自分のコマはサイコロの出た目の数より1少なく進まなければならない。',note:'引いたら手札に入るハズレ。最低0マス。Fと両方持っていれば打ち消し合う'},
 {id:'C25',kind:'support',name:'フローライト利権',count:1,text:'アゼルバイジャンを出国済みの場合、フローライト採掘場に移動できる。',note:'コマが32番以降にいるときだけ使え、51番へ移動する'},
 {id:'C26',kind:'support',name:'AIハヤト',count:2,text:'捨て札からサポートカードを1枚選び、手札に加える。',note:'捨て札が空なら使えない'},
 {id:'C27',kind:'support',name:'佐野雄太郎',count:1,text:'左右いずれかのプレイヤーと手札をすべて交換する。',note:'使ったこのカードは交換に含めない'},
@@ -629,6 +633,8 @@ const tileOf = pos => MAP[pos-1];
 const has = (i,id) => P(i).hand.some(u=>cid(u)===id);
 const findUid = (i,id) => P(i).hand.find(u=>cid(u)===id);
 const isVillain = uid => !!CARD[cid(uid)].villain;
+// 【割込み】【永続】の分類バッジ（手札の詳細表示用）
+const catBadges = c => (c.int?'<div class="kbadge int">【割込み】ほかの人の番でも使えます</div> ':'')+(c.perm?'<div class="kbadge">【永続】持っている間、自動で効果が続きます</div>':'');
 const shakiImmune = i => P(i).hand.some(u=>CARD[cid(u)].shaki);
 const humansExist = () => S.players.some(p=>!p.cpu);
 const curIsHuman = () => S && !P(S.turn).cpu;
@@ -1207,8 +1213,8 @@ const SUP = {
       await say(`${nm(pi)}は${nm(t)}から手札を1枚もらった`);
       await enforceHandLimit(pi);
     }},
-  C02:{why:'【キープ】持っているだけで効果があります（サイコロを振ったあと、1手番に1回振り直せます）'},
-  C03:{why:'自分が効果の対象になったときに、使うかどうかを確認します'},
+  C02:{why:'【永続】持っているだけで効果があります（サイコロを振ったあと、1手番に1回振り直せます）'},
+  C03:{why:'【割込み】自分が効果の対象になったときに、使うかどうかを確認します（ほかの人の番でも確認します）'},
   C04:{ // アリ
     can:pi=>P(pi).hand.length>=2?null:'山札に戻す手札がありません',
     ai:pi=>P(pi).hand.some(u=>cid(u)!=='C04'&&cardVal(u)<15)?40:0,
@@ -1247,11 +1253,11 @@ const SUP = {
     can:pi=>P(pi).captured?'シャキ城に捕まっている間は使えません':(T.doubleRoll?'この番はすでに使っています':null),
     ai:()=>75,
     use:async c=>{ await c.commit('この番、サイコロを2回振る'); T.doubleRoll=true; }},
-  C08:{why:'使うカードではありません。ゲーム終了時に手札にあれば情報チップ1枚（10pt）として数えます'},
+  C08:{why:'【永続】使うカードではありません。ゲーム終了時に手札にあれば情報チップ1枚（10pt）として数えます'},
   C09:{why:'【悪役】このカードは使えません'}, C10:{why:'【悪役】このカードは使えません'}, C11:{why:'【悪役】このカードは使えません'},
-  C12:{why:'【悪役】持っているだけでシャキ城の効果を受けません（使えません）'},
-  C13:{why:'【悪役】持っているだけでシャキ城の効果を受けません（使えません）'},
-  C14:{why:'【悪役】持っているだけでシャキ城の効果を受けません（使えません）'},
+  C12:{why:'【悪役】【永続】持っているだけでシャキ城の効果を受けません（使えません）'},
+  C13:{why:'【悪役】【永続】持っているだけでシャキ城の効果を受けません（使えません）'},
+  C14:{why:'【悪役】【永続】持っているだけでシャキ城の効果を受けません（使えません）'},
   C15:{ // 沈俊宇
     ai:pi=>(P(rightOf(pi)).hand.length && (P(pi).pos>39||P(pi).pos<28))?40:0,
     use:async c=>{
@@ -1289,7 +1295,7 @@ const SUP = {
       moveCard(t,pi,take); moveCard(pi,t,give);
       await say(`${nm(pi)}と${nm(t)}が手札を1枚交換した`);
     }},
-  C18:{why:'【キープ】持っているだけで、サイコロの目より1マス多く進みます'},
+  C18:{why:'【永続】持っているだけで、サイコロの目より1マス多く進みます'},
   C19:{ // 東条翔太
     can:pi=>activeOthers(pi).length?null:'指名できるプレイヤーがいません',
     ai:pi=>{ const L=leaderOf(pi); return L==null?0:(P(L).pos>=P(pi).pos?55:20); },
@@ -1324,7 +1330,7 @@ const SUP = {
       for(const t of ts){ if(await chingis(t,pi,'C23',2)) continue; P(t).rest++; hit.push(t); }
       await say(`${hit.map(nm).join('・')}は1回休み` + (ts.length?'':'（前後3マス以内に他のコマはいなかった）'));
     }},
-  C24:{why:'【キープ】持っている限り、サイコロの目より1マス少なく進みます（使えません）'},
+  C24:{why:'【永続】持っている限り、サイコロの目より1マス少なく進みます（使えません）'},
   C25:{ // フローライト利権
     can:pi=>capturedWhy(pi)||(P(pi).pos<32?'アゼルバイジャンを出国してから（32番以降で）使えます':(P(pi).pos===51?'すでにフローライト採掘場にいます':null)),
     ai:pi=>(51-P(pi).pos>=3)?85:0,
@@ -1753,7 +1759,23 @@ async function cpuPreroll(pi){
   await cpuWait(400); await waitInterrupt();
 }
 
-/* ======================= 割り込み（劉銘軒） ======================= */
+/* ======================= 割込み（【割込み】カードをほかの人の番に使う） ======================= */
+// 「割り込み」ボタンから使える【割込み】カードの処理。cur=手番の人、who=割り込む人。
+// can は使えないときの理由（使えるならnull）、use は実際に使ったら true を返す。
+// チンギスのように「効果の対象になったとき」に使うカードはここには書かない（chingis で自動で確認する）。
+// 【割込み】のカードを増やすときは、CARDS に int:true を付けて、ここに処理を足す。
+const INT_USE = {
+  C05:{ // 劉銘軒：手番の人の出目を決める
+    can:(who,cur)=> T.forced ? 'この番の出目はすでに決められています' : null,
+    async use(who,cur){
+      const v=await ui.pickNumber('劉銘軒',`${esc(nm(cur))}の出目を選んでください。`, true);
+      if(v==null) return false;
+      const u=findUid(who,'C05'); removeFromHand(who,u); discardCard(u);
+      T.forced={value:v,by:who};
+      log(`${nm(who)}が劉銘軒で割り込んだ！${nm(cur)}の出目が決められた`); Snd.play('alarm'); Voice.play('C05');
+      return true;
+    }},
+};
 let interruptP=null;
 const waitInterrupt = async () => { while(interruptP) await interruptP; };
 async function doInterrupt(){
@@ -1762,21 +1784,29 @@ async function doInterrupt(){
   try{
     const cur=S.turn, cands=othersAll(cur).filter(i=>!P(i).cpu);
     if(!cands.length){ toast('割り込みできる人のプレイヤーがいません'); return; }
-    if(T.forced){ toast('この番の出目はすでに決められています'); return; }
     const who=await ui.pickPlayer('割り込み','割り込むプレイヤーを選んでください。',cands,true);
     if(who==null) return;
     await ui.passTo(who,'割り込みの確認をします。<br>ほかの人は画面を見ないでください。');
-    if(!has(who,'C05')) await ui.modal({title:'割り込み',body:'<p>今使える割り込みカードはありません。</p>',buttons:[{label:'戻る',value:1}]});
-    else {
-      const body=document.createElement('div'); const f=document.createElement('div'); f.style.cssText='width:42%;margin:0 auto 10px'; f.appendChild(cardEl('C05')); body.appendChild(f);
-      body.insertAdjacentHTML('beforeend',`<p>劉銘軒を使って、${esc(fullName(cur))}のサイコロの出目を決めますか？</p>`);
-      const ok=await ui.modal({title:'劉銘軒',body,buttons:[{label:'使う',value:true,cls:'red'},{label:'使わない',value:false}]});
-      if(ok){
-        const v=await ui.pickNumber('劉銘軒',`${esc(nm(cur))}の出目を選んでください。`);
-        const u=findUid(who,'C05'); removeFromHand(who,u); discardCard(u);
-        T.forced={value:v,by:who};
-        log(`${nm(who)}が劉銘軒で割り込んだ！${nm(cur)}の出目が決められた`); Snd.play('alarm'); Voice.play('C05');
-      }
+    // 手持ちの【割込み】カード（同じカードは1つにまとめる）
+    const ids=[...new Set(P(who).hand.map(cid))].filter(id=>CARD[id].int);
+    const body=document.createElement('div');
+    if(!ids.length) body.innerHTML='<p>【割込み】のカードを持っていません。</p>';
+    const buttons=[];
+    ids.forEach(id=>{
+      const def=INT_USE[id];
+      const why = !def ? (SUP[id]&&SUP[id].why || 'ここからは使えません') : def.can(who,cur);
+      const row=document.createElement('div'); row.className='prow';
+      const f=document.createElement('div'); f.style.cssText='width:64px;flex:0 0 64px'; f.appendChild(cardEl(id)); row.appendChild(f);
+      row.insertAdjacentHTML('beforeend',`<div><b>${esc(CARD[id].name)}</b><div class="small">${esc(why||`${fullName(cur)}の番に使えます`)}</div></div>`);
+      body.appendChild(row);
+      if(!why) buttons.push({label:`${esc(CARD[id].name)}を使う`,value:id,cls:'red'});
+    });
+    buttons.push({label:'戻る',value:null});
+    // 使うのをやめたら選び直せるように、使い終わるか「戻る」までくり返す
+    for(;;){
+      const id=await ui.modal({title:'割り込み',body,buttons});
+      if(id==null) break;
+      if(await INT_USE[id].use(who,cur)) break;
     }
     if(!P(cur).cpu) await ui.passTo(cur,'スマホを手番の人に戻してください。');
   } finally { interruptP=null; release(); render(); }
@@ -1925,8 +1955,8 @@ function showRules(){
     <p>2〜5人が別班の一員になり、日本の司令室（START）からタイ → アゼルバイジャン → ゴルバド共和国 → バルカ共和国を回って乃木家（GOAL）を目指します。</p>
     <h4>手番の流れ</h4>①サイコロを振る前に、サポートカードを何枚でも使える ②サイコロ（1〜6）の数だけ進む ③止まったマスの効果を処理（通過しただけでは効果なし）。ゴールは目がちょうどでなくてもOK。
     <h4>得点</h4>着順：1着50pt・2着40pt・3着30pt・4着20pt・5着10pt。情報チップ1枚10pt（「核融合データ」も1枚分）。合計点がいちばん多い人の優勝！
-    <h4>カード</h4>サポートカードは手札に入れて使う（上限8枚）。【キープ】は持っているだけで効果が続く。イベントカードは引いたらすぐ発動。
-    <h4>割り込み</h4>「劉銘軒」を持っている人は、ほかの人の番にサイコロを振る前なら「割り込み」ボタンから出目を決められます。
+    <h4>カード</h4>サポートカードは手札に入れて（上限8枚）、原則<b>自分の番</b>のサイコロを振る前に使う。<br>【割込み】のカードは<b>ほかの人の番</b>でも使える。<br>【永続】のカードは使うのではなく、持っている限り自動で効果が続く。<br>イベントカードは引いたらすぐ発動。
+    <h4>割込み</h4>「劉銘軒」は、ほかの人がサイコロを振る前に「割り込み」ボタンから使って、その人の出目を決められます。「チンギス」は、自分が効果の対象になったときに使うかどうか確認されます。
     <h4>操作</h4>マップは指でドラッグ、2本指で拡大縮小。「全体」で全体表示、「追従」でコマを自動で追いかけます。</div>`,
     buttons:[{label:'閉じる',value:1}]});
 }
@@ -1948,7 +1978,7 @@ async function openHand(){
         dbox.className='detail'; dbox.innerHTML='';
         const big=cardEl(c.id); big.onclick=()=>ui.zoom(c.id); dbox.appendChild(big);
         const tx=document.createElement('div'); tx.className='dtx';
-        tx.innerHTML=`<h4>${esc(c.name)}</h4>${esc(c.text)}<div class="note">補足：${esc(c.note)}</div>${c.keep?'<div class="kbadge">【キープ】効果が続いています</div>':''}`;
+        tx.innerHTML=`<h4>${esc(c.name)}</h4>${esc(c.text)}<div class="note">補足：${esc(c.note)}</div>${catBadges(c)}`;
         if(why) tx.insertAdjacentHTML('beforeend',`<div class="reason">${esc(why)}</div>`);
         else { const b=document.createElement('button'); b.className='btn red'; b.style.cssText='width:100%;margin-top:10px'; b.textContent='使う'; b.onclick=()=>fin({use:u}); tx.appendChild(b); }
         dbox.appendChild(tx);
