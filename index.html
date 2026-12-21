@@ -501,6 +501,7 @@ const Snd = {
         const d=this.nbuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
         Voice.preload(); }
       if(this.ctx.state==='suspended') this.ctx.resume();
+      if(!Bgm.src) Bgm.start();
     }catch(e){}
   },
   tone(f,d,o={}){
@@ -562,7 +563,7 @@ const Voice = {
   },
   // 最初に画面をタップしたとき（音が出せるようになったとき）に全部読み込んでおく
   preload(){ if(Snd.ctx) Object.keys(VOICE_FILES).forEach(id=>this.files(id).forEach(f=>this.load(f))); },
-  stop(){ this.tok++; if(this.cur){ try{ this.cur.stop(); }catch(e){} this.cur=null; } },
+  stop(){ this.tok++; if(this.cur){ try{ this.cur.stop(); }catch(e){} this.cur=null; } clearTimeout(Bgm.duckT); Bgm.apply(0.3); },
   // カードの音声を流す（前の音声が流れていたら止める）。
   // 戻り値：流れ終わる時刻（performance.now() 基準のミリ秒）。流さなかったときは0
   async play(id){
@@ -576,8 +577,62 @@ const Voice = {
       const c=Snd.ctx, src=c.createBufferSource(), g=c.createGain();
       g.gain.value=VOICE_VOL; src.buffer=buf; src.connect(g).connect(c.destination); src.start();
       this.cur=src; src.onended=()=>{ if(this.cur===src) this.cur=null; };
+      Bgm.duck(buf.duration*1000);
       return performance.now()+buf.duration*1000;
     }catch(e){ return 0; }
+  }
+};
+
+/* ======================= BGM ======================= */
+// sound/bgm.m4a（オリジナル曲）をループで流す。最初に画面をタップして音が出せるようになったときに読み込んで流し始める。
+// ミュート（🔊）中と ?fast=1 のときは流さない。メニューの「BGM」でオン・オフを切り替えられる（設定は保存される）。
+const BGM_FILE = 'sound/bgm.m4a';
+const BGM_VOL = 0.35;        // BGMの音量（0〜1）。効果音やカード音声より小さめにしている
+const BGM_LOOP_SEC = 80;     // 曲の1回分の長さ（秒）。ループの位置合わせに使う（曲を差し替えたら合わせる）
+const BGM_DUCK = 0.35;       // カード音声が流れている間は、BGMをこの割合まで下げる
+const Bgm = {
+  off:false, src:null, gain:null, loading:null, duckT:null,
+  async start(){
+    if(FAST || this.off || !Snd.ctx || this.src) return;
+    const c=Snd.ctx;
+    if(!this.loading) this.loading=fetch(BGM_FILE)
+      .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.arrayBuffer(); })
+      .then(ab=>new Promise((res,rej)=>c.decodeAudioData(ab,res,rej)))
+      .catch(e=>{ console.warn('BGMを読み込めませんでした：'+BGM_FILE, e); return null; });
+    const buf=await this.loading;
+    if(!buf || this.src || this.off) return;
+    try{
+      const src=c.createBufferSource(), g=c.createGain();
+      src.buffer=buf; src.loop=true;
+      const [ls,le]=this.loopPoints(buf); src.loopStart=ls; src.loopEnd=le;
+      g.gain.value=0.0001; src.connect(g).connect(c.destination);
+      src.start(0, ls); this.src=src; this.gain=g; this.apply(1.5);
+    }catch(e){ console.warn('BGMを流せませんでした', e); }
+  },
+  // 圧縮した音声の頭につく無音を飛ばして、曲の長さちょうどでループさせる
+  loopPoints(buf){
+    const extra=buf.duration-BGM_LOOP_SEC;
+    if(extra<0.003) return [0, buf.duration];
+    const d=buf.getChannelData(0), lim=Math.min(d.length, Math.floor(buf.sampleRate*Math.min(extra,0.3)));
+    let i=0; while(i<lim && Math.abs(d[i])<1e-4) i++;
+    const s=i/buf.sampleRate; return [s, s+BGM_LOOP_SEC];
+  },
+  // 今の設定に合わせて音量を変える（scale はカード音声中に下げるとき）
+  apply(sec=0.4, scale=1){
+    if(!this.gain || !Snd.ctx) return;
+    const c=Snd.ctx, g=this.gain.gain, now=c.currentTime;
+    const v=Math.max(0.0001, ((Snd.muted||this.off)?0:BGM_VOL)*scale);
+    g.cancelScheduledValues(now); g.setValueAtTime(Math.max(0.0001,g.value), now); g.linearRampToValueAtTime(v, now+sec);
+  },
+  // カード音声が流れている間（ms）だけBGMを下げる
+  duck(ms){
+    if(!this.gain) return;
+    clearTimeout(this.duckT); this.apply(0.15, BGM_DUCK);
+    this.duckT=setTimeout(()=>this.apply(0.8), ms);
+  },
+  toggle(){
+    this.off=!this.off; saveSettings({bgmOff:this.off});
+    if(this.off) this.apply(0.3); else if(this.src) this.apply(0.8); else this.start();
   }
 };
 
@@ -1991,9 +2046,10 @@ async function openHand(){
 }
 function openMenu(){
   ui.modal({title:'メニュー',body:'',buttons:[
-    {label:'遊び方',value:'rules'},{label:'ログをすべて見る',value:'log'},{label:'タイトルに戻る（中断）',value:'title'},{label:'閉じる',value:null,cls:'ghost'}]})
+    {label:'遊び方',value:'rules'},{label:'ログをすべて見る',value:'log'},{label:Bgm.off?'BGMをオンにする':'BGMをオフにする',value:'bgm'},{label:'タイトルに戻る（中断）',value:'title'},{label:'閉じる',value:null,cls:'ghost'}]})
   .then(v=>{
     if(v==='rules') showRules();
+    else if(v==='bgm'){ Snd.init(); Bgm.toggle(); toast(Bgm.off?'BGMをオフにしました':'BGMをオンにしました'); }
     else if(v==='log') showLog();
     else if(v==='title') ui.choice('タイトルに戻る','中断してタイトルに戻りますか？<br>あとで「続きから」を選ぶと、この手番の最初から再開できます。',[{label:'タイトルに戻る',value:true,cls:'red'},{label:'やめる',value:false}])
       .then(ok=>{ if(ok) location.reload(); });
@@ -2021,11 +2077,13 @@ function bindUI(){
   $('#btn-int').onclick=doInterrupt;
   $('#btn-menu').onclick=openMenu;
   $('#log').onclick=showLog;
-  $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
+  $('#btn-mute').onclick=()=>{ Snd.muted=!Snd.muted; if(Snd.muted) Voice.stop(); Bgm.apply(0.3); $('#btn-mute').textContent=Snd.muted?'🔇':'🔊'; saveSettings({muted:Snd.muted}); };
   $('#btn-fit').onclick=camFit;
   $('#btn-follow').onclick=()=>{ cam.follow=!cam.follow; $('#btn-follow').classList.toggle('on',cam.follow); if(cam.follow && S) camFollow(S.turn); };
   window.addEventListener('resize',()=>applyCam());
-  const st=loadSettings(); Snd.muted=!!st.muted; $('#btn-mute').textContent=Snd.muted?'🔇':'🔊';
+  const st=loadSettings(); Snd.muted=!!st.muted; Bgm.off=!!st.bgmOff; $('#btn-mute').textContent=Snd.muted?'🔇':'🔊';
+  // 画面を切り替えたりスマホを閉じたりしたら音を止め、戻ってきたら再開する
+  document.addEventListener('visibilitychange',()=>{ try{ if(!Snd.ctx) return; if(document.hidden) Snd.ctx.suspend(); else Snd.ctx.resume(); }catch(e){} });
 }
 window.addEventListener('error',e=>console.error('VIVANT error:',e.message));
 window.addEventListener('unhandledrejection',e=>console.error('VIVANT rejection:',e.reason));
