@@ -423,7 +423,8 @@ button:disabled{opacity:.35;cursor:default}
 @media (prefers-reduced-motion:reduce){ .cine *,.stepnum{animation-duration:.01s!important;animation-delay:0s!important} }
 
 /* 縦に長い画面でも、決定ボタンがいつも見えるようにする */
-.modal>.m-btns:not(.col){position:sticky;bottom:0;z-index:2;margin-top:4px;padding:10px 0 13px;margin-bottom:-13px;background:linear-gradient(rgba(11,20,45,0),#0b142d 24%)}
+.modal:has(>.m-btns:not(.col)){padding-bottom:0}
+.modal>.m-btns:not(.col){position:sticky;bottom:0;z-index:2;margin:0;padding:12px 0 14px;background:linear-gradient(rgba(11,20,45,0),#0b142d 11px)}
 .rv-btn{position:sticky;bottom:0;z-index:2}
 @media (max-height:720px){ .flip{max-width:min(250px,25vh)} }
 </style>
